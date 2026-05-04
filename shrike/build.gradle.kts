@@ -1,6 +1,7 @@
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 import org.gradle.api.tasks.compile.JavaCompile
+import java.nio.charset.StandardCharsets
 
 plugins {
   id("com.ibm.wala.gradle.java")
