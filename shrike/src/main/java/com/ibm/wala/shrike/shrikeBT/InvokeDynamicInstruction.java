@@ -19,21 +19,22 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import javax.annotation.Nullable;
 
 public class InvokeDynamicInstruction extends Instruction implements IInvokeInstruction {
   protected BootstrapMethod bootstrap;
-  protected String methodName;
-  protected String methodType;
+  @Nullable protected String methodName;
+  @Nullable protected String methodType;
 
   public InvokeDynamicInstruction(
-      short opcode, BootstrapMethod bootstrap, String methodName, String methodType) {
+      short opcode, BootstrapMethod bootstrap, @Nullable String methodName, @Nullable String methodType) {
     super(opcode);
     this.bootstrap = bootstrap;
     this.methodName = methodName;
     this.methodType = methodType;
   }
 
-  ConstantPoolReader getLazyConstantPool() {
+  @Nullable ConstantPoolReader getLazyConstantPool() {
     return null;
   }
 
@@ -65,7 +66,7 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
         + Util.getParamsCount(getMethodSignature());
   }
 
-  @Override
+  @Nullable @Override
   public final String getPushedType(String[] types) {
     String t = Util.getReturnType(getMethodSignature());
     if (t.equals(Constants.TYPE_void)) {

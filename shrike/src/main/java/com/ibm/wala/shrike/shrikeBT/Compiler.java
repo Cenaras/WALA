@@ -19,6 +19,8 @@ import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser.ReferenceToken;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import com.uber.nullaway.annotations.Initializer;
+import javax.annotation.Nullable;
 
 /**
  * This class generates Java bytecode from ShrikeBT Instructions.
@@ -49,12 +51,12 @@ public abstract class Compiler implements Constants {
 
   private ClassHierarchyProvider hierarchy;
 
-  private ConstantPoolReader presetConstants;
+  @Nullable private ConstantPoolReader presetConstants;
 
   // working
   private int[] instructionsToOffsets;
 
-  private BitSet branchTargets;
+  @Nullable private BitSet branchTargets;
 
   private byte[][] stackWords;
 
@@ -169,13 +171,13 @@ public abstract class Compiler implements Constants {
 
   protected abstract int allocateConstantPoolDouble(double v);
 
-  protected abstract int allocateConstantPoolString(String v);
+  protected abstract int allocateConstantPoolString(@Nullable String v);
 
-  protected abstract int allocateConstantPoolClassType(String c);
+  protected abstract int allocateConstantPoolClassType(@Nullable String c);
 
-  protected abstract int allocateConstantPoolMethodType(String c);
+  protected abstract int allocateConstantPoolMethodType(@Nullable String c);
 
-  protected abstract int allocateConstantPoolMethodHandle(ReferenceToken c);
+  protected abstract int allocateConstantPoolMethodHandle(@Nullable ReferenceToken c);
 
   protected abstract int allocateConstantPoolField(String c, String name, String type);
 
@@ -477,7 +479,7 @@ public abstract class Compiler implements Constants {
     return true;
   }
 
-  private static byte[] cachedBuf;
+  @Nullable private static byte[] cachedBuf;
 
   private static synchronized byte[] makeCodeBuf() {
     if (cachedBuf != null) {
@@ -498,7 +500,7 @@ public abstract class Compiler implements Constants {
       int endInstruction,
       int startOffset,
       boolean farBranches,
-      byte[] initialStack) {
+      @Nullable byte[] initialStack) {
     instructionsToOffsets = new int[instructions.length];
     code = makeCodeBuf();
 
@@ -1409,7 +1411,7 @@ public abstract class Compiler implements Constants {
     }
   }
 
-  private HelperPatch makeHelperPatch(
+  @Nullable private HelperPatch makeHelperPatch(
       int start, int len, int retVar, int unreadStack, int untouchedStack) {
     String retType = retVar >= 0 ? getAndCheckLocalType(start + len, retVar) : "V";
 
@@ -1524,7 +1526,7 @@ public abstract class Compiler implements Constants {
     return new HelperPatch(start, len, patch, patchHS);
   }
 
-  private HelperPatch findBlock(int start, int len) {
+  @Nullable private HelperPatch findBlock(int start, int len) {
     while (len > 100) {
       // make sure there is at most one entry
       int lastInvalid = start - 1;
@@ -1803,7 +1805,7 @@ public abstract class Compiler implements Constants {
     }
   }
 
-  private void makeTypes() {
+  @Initializer private void makeTypes() {
     Verifier v =
         new Verifier(
             isConstructor,
@@ -1879,7 +1881,7 @@ public abstract class Compiler implements Constants {
    * main method. These helpers represent code that could not be fit into the main method because of
    * JVM method size constraints.
    */
-  public final Output[] getAuxiliaryMethods() {
+  @Nullable public final Output[] getAuxiliaryMethods() {
     if (auxMethods == null) {
       return null;
     } else {
@@ -1901,9 +1903,9 @@ public abstract class Compiler implements Constants {
 
     private final int[] newBytecodesToOldBytecodes;
 
-    private final String name;
+    @Nullable private final String name;
 
-    private final String signature;
+    @Nullable private final String signature;
 
     private final boolean isStatic;
 
@@ -1911,18 +1913,18 @@ public abstract class Compiler implements Constants {
 
     private final int maxStack;
 
-    private final int[] instructionsToOffsets;
+    @Nullable private final int[] instructionsToOffsets;
 
     Output(
-        String name,
-        String signature,
+        @Nullable String name,
+        @Nullable String signature,
         byte[] code,
         int[] rawHandlers,
         int[] newBytecodesToOldBytecodes,
         int maxLocals,
         int maxStack,
         boolean isStatic,
-        int[] instructionsToOffsets) {
+        @Nullable int[] instructionsToOffsets) {
       this.code = code;
       this.name = name;
       this.signature = signature;
@@ -1949,14 +1951,14 @@ public abstract class Compiler implements Constants {
      * @return the name of the method; either "null", if this code takes the place of the original
      *     method, or some string representing the name of a helper method
      */
-    public String getMethodName() {
+    @Nullable public String getMethodName() {
       return name;
     }
 
     /**
      * @return the method signature in JVM format
      */
-    public String getMethodSignature() {
+    @Nullable public String getMethodSignature() {
       return signature;
     }
 

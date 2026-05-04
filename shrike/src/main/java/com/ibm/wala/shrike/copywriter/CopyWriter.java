@@ -41,6 +41,7 @@ import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.zip.ZipEntry;
+import javax.annotation.Nullable;
 
 public class CopyWriter {
   private static final String USAGE =
@@ -51,9 +52,9 @@ public class CopyWriter {
           + "    -c <copyright>              Make the copyright string be\n"
           + "                                '\u00A9 Copyright <copyright>'";
 
-  private static OfflineInstrumenter instrumenter;
+  @Nullable private static OfflineInstrumenter instrumenter;
 
-  public static String copyright;
+  @Nullable public static String copyright;
 
   public static final String copyrightAttrName = "com.ibm.Copyright";
 

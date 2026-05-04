@@ -13,6 +13,7 @@ package com.ibm.wala.shrike.shrikeCT;
 import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
 import com.ibm.wala.shrike.shrikeCT.ClassReader.AttrIterator;
 import java.util.Objects;
+import javax.annotation.Nullable;
 
 /** A ConstantPoolParser provides read-only access to the constant pool of a class file. */
 public final class ConstantPoolParser implements ClassConstants {
@@ -77,12 +78,12 @@ public final class ConstantPoolParser implements ClassConstants {
 
   private String[] cpItems;
 
-  private BootstrapMethodsReader invokeDynamicBootstraps;
+  @Nullable private BootstrapMethodsReader invokeDynamicBootstraps;
 
   // TODO: use JVM spec limit here?
   private static final int MAX_CP_ITEMS = Integer.MAX_VALUE / 4;
 
-  private BootstrapMethodsReader getBootstrapReader() throws InvalidClassFileException {
+  @Nullable private BootstrapMethodsReader getBootstrapReader() throws InvalidClassFileException {
     if (invokeDynamicBootstraps == null) {
       ClassReader thisClass = new ClassReader(bytes);
       AttrIterator attrs = new AttrIterator();

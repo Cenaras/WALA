@@ -18,6 +18,7 @@ import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.Writer;
+import javax.annotation.Nullable;
 
 /**
  * This is a demo class.
@@ -32,7 +33,7 @@ import java.io.Writer;
  * com.ibm.wala.shrikeBT.shrikeCT.tools.ClassSearcher test.jar -o output.jar
  */
 public class ClassSearcher {
-  private static OfflineInstrumenter instrumenter;
+  @Nullable private static OfflineInstrumenter instrumenter;
 
   private static int scanned = 0;
 
@@ -53,7 +54,7 @@ public class ClassSearcher {
     System.out.println("Classes scanned: " + scanned);
   }
 
-  private static void doClass(final ClassInstrumenter ci, Writer w, String resource)
+  private static void doClass(final ClassInstrumenter ci, Writer w, @Nullable String resource)
       throws Exception {
     scanned++;
 

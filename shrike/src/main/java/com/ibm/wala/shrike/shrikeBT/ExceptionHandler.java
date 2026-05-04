@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeBT;
 
 import java.util.Objects;
+import javax.annotation.Nullable;
 
 /**
  * An ExceptionHandler represents a single handler covering a single instruction. It simply tells us
@@ -36,22 +37,22 @@ public final class ExceptionHandler {
 
   int handler;
 
-  final String catchClass;
+  @Nullable final String catchClass;
 
-  final Object catchClassLoader;
+  @Nullable final Object catchClassLoader;
 
   /**
    * @param handler the label for the handler code
    * @param catchClass the type of exception that should be caught (in JVM format), or null if all
    *     exceptions should be caught (as with 'finally')
    */
-  public ExceptionHandler(int handler, String catchClass, Object catchClassLoader) {
+  public ExceptionHandler(int handler, @Nullable String catchClass, @Nullable Object catchClassLoader) {
     this.handler = handler;
     this.catchClass = catchClass;
     this.catchClassLoader = catchClassLoader;
   }
 
-  public ExceptionHandler(int handler, String catchClass) {
+  public ExceptionHandler(int handler, @Nullable String catchClass) {
     this(handler, catchClass, null);
   }
 
@@ -62,14 +63,14 @@ public final class ExceptionHandler {
     return handler;
   }
 
-  public Object getCatchClassLoader() {
+  @Nullable public Object getCatchClassLoader() {
     return catchClassLoader;
   }
 
   /**
    * @return the type of exceptions to be caught, or null if all exceptions should be caught
    */
-  public String getCatchClass() {
+  @Nullable public String getCatchClass() {
     return catchClass;
   }
 

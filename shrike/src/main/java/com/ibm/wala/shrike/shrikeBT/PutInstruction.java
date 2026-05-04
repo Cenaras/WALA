@@ -9,23 +9,24 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 /** This class represents put and putstatic instructions. */
 public class PutInstruction extends Instruction implements IPutInstruction {
-  protected String type;
+  @Nullable protected String type;
 
-  protected String classType;
+  @Nullable protected String classType;
 
-  protected String fieldName;
+  @Nullable protected String fieldName;
 
-  PutInstruction(short opcode, String type, String classType, String fieldName) {
+  PutInstruction(short opcode, @Nullable String type, @Nullable String classType, @Nullable String fieldName) {
     super(opcode);
     this.type = type;
     this.classType = classType;
     this.fieldName = fieldName;
   }
 
-  ConstantPoolReader getLazyConstantPool() {
+  @Nullable ConstantPoolReader getLazyConstantPool() {
     return null;
   }
 

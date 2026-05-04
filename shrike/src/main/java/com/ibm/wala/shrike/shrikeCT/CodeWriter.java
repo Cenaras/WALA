@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeCT;
+import javax.annotation.Nullable;
 
 /**
  * This class helps emit Code elements.
@@ -25,9 +26,9 @@ public final class CodeWriter extends ClassWriter.Element {
 
   private byte[] code;
 
-  private int[] exnHandlers;
+  @Nullable private int[] exnHandlers;
 
-  private ClassWriter.Element[] attributes;
+  @Nullable private ClassWriter.Element[] attributes;
 
   /**
    * Build an empty serializable Code attribute.

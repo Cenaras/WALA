@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 /** This class represents instructions that convert from one primitive type to another. */
 public final class ConversionInstruction extends Instruction implements IConversionInstruction {
@@ -85,7 +86,7 @@ public final class ConversionInstruction extends Instruction implements IConvers
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return getToType();
   }
 

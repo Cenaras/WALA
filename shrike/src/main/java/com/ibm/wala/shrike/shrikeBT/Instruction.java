@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 /**
  * Instructions are immutable objects. It is always legal to take a reference to an instruction and
@@ -99,8 +100,8 @@ public abstract class Instruction implements Constants, Cloneable, IInstruction 
    *     poppedTypes is null, then we don't know the incoming stack types and the result of this
    *     method may be less accurate
    */
-  @Override
-  public String getPushedType(String[] poppedTypesToCheck) {
+  @Nullable @Override
+  public String getPushedType(@Nullable String[] poppedTypesToCheck) {
     return null;
   }
 

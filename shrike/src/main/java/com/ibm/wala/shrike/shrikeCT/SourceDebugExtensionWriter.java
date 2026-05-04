@@ -11,11 +11,12 @@
 package com.ibm.wala.shrike.shrikeCT;
 
 import java.nio.charset.StandardCharsets;
+import javax.annotation.Nullable;
 
 public class SourceDebugExtensionWriter extends ClassWriter.Element {
   private final int attrID;
 
-  private byte[] table;
+  @Nullable private byte[] table;
 
   public SourceDebugExtensionWriter(ClassWriter w) {
     if (w == null) {

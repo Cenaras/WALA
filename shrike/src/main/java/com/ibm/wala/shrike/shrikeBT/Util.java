@@ -19,6 +19,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
+import javax.annotation.Nullable;
 
 /**
  * This class contains miscellaneous useful functions.
@@ -224,7 +225,7 @@ public final class Util {
    *     thisClassType was non-null
    * @throws IllegalArgumentException if type == null
    */
-  public static String[] getParamsTypes(String thisClassType, String type)
+  public static String[] getParamsTypes(@Nullable String thisClassType, String type)
       throws IllegalArgumentException {
     if (type == null) {
       throw new IllegalArgumentException("type == null");
@@ -254,7 +255,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if type == null
    */
-  public static String[] getParamsTypesInLocals(String thisClassType, String type)
+  public static String[] getParamsTypesInLocals(@Nullable String thisClassType, String type)
       throws IllegalArgumentException {
     if (type == null) {
       throw new IllegalArgumentException("type == null");
@@ -413,7 +414,7 @@ public final class Util {
     }
   }
 
-  private static String makeName(String name, Class<?>[] paramTypes) {
+  private static String makeName(String name, @Nullable Class<?>[] paramTypes) {
     if (paramTypes == null) {
       return name;
     } else {
@@ -430,11 +431,11 @@ public final class Util {
     }
   }
 
-  public static Method findMethod(Class<?> c, String name) {
+  @Nullable public static Method findMethod(Class<?> c, String name) {
     return findMethod(c, name, null);
   }
 
-  public static Method findMethod(Class<?> c, String name, Class<?>[] paramTypes) {
+  @Nullable public static Method findMethod(Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
     if (c == null) {
       throw new IllegalArgumentException("c is null");
     }
@@ -459,7 +460,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if name is null
    */
-  public static InvokeInstruction makeInvoke(Class<?> c, String name, Class<?>[] paramTypes) {
+  public static InvokeInstruction makeInvoke(Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
     if (name == null) {
       throw new IllegalArgumentException("name is null");
     }

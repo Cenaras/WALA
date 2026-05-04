@@ -13,6 +13,7 @@ package com.ibm.wala.shrike.shrikeBT.analysis;
 import com.ibm.wala.shrike.shrikeBT.AnalysisResult;
 import java.util.HashMap;
 import java.util.Iterator;
+import javax.annotation.Nullable;
 
 /**
  * This implementation of ClassHierarchyProvider is a simple writable data structure representing a
@@ -26,11 +27,11 @@ public final class ClassHierarchyStore implements ClassHierarchyProvider {
 
     final boolean isFinal;
 
-    final String superClass;
+    @Nullable final String superClass;
 
     final String[] superInterfaces;
 
-    ClassInfo(boolean isInterface, boolean isFinal, String superClass, String[] superInterfaces) {
+    ClassInfo(boolean isInterface, boolean isFinal, @Nullable String superClass, String[] superInterfaces) {
       this.isInterface = isInterface;
       this.isFinal = isFinal;
       this.superClass = superClass;
@@ -54,7 +55,7 @@ public final class ClassHierarchyStore implements ClassHierarchyProvider {
    * @param superInterfaces the JVM types of its implemented interfaces
    */
   public void setClassInfo(
-      String cl, boolean isInterface, boolean isFinal, String superClass, String[] superInterfaces)
+      String cl, boolean isInterface, boolean isFinal, @Nullable String superClass, String[] superInterfaces)
       throws IllegalArgumentException {
     if (superClass != null && superClass.equals(cl)) {
       throw new IllegalArgumentException("Class " + cl + " cannot be its own superclass");
@@ -72,19 +73,19 @@ public final class ClassHierarchyStore implements ClassHierarchyProvider {
     return contents.keySet().iterator();
   }
 
-  @Override
+  @Nullable @Override
   public String getSuperClass(String cl) {
     ClassInfo info = contents.get(cl);
     return info == null ? null : info.superClass;
   }
 
-  @Override
+  @Nullable @Override
   public String[] getSuperInterfaces(String cl) {
     ClassInfo info = contents.get(cl);
     return info == null ? null : info.superInterfaces;
   }
 
-  @Override
+  @Nullable @Override
   public String[] getSubClasses(String cl) {
     ClassInfo info = contents.get(cl);
     return (info == null || !info.isFinal) ? null : noClasses;

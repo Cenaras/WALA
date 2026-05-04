@@ -8,6 +8,7 @@ import com.ibm.wala.shrike.shrikeCT.StackMapConstants.StackMapType;
 import com.ibm.wala.shrike.shrikeCT.StackMapConstants.UninitializedType;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 
 public class StackMapTableReader extends AttributeReader {
   private final List<StackMapFrame> frames;
@@ -93,7 +94,7 @@ public class StackMapTableReader extends AttributeReader {
     }
   }
 
-  public static List<StackMapFrame> readStackMap(CodeReader code)
+  @Nullable public static List<StackMapFrame> readStackMap(CodeReader code)
       throws InvalidClassFileException, IllegalArgumentException {
     ClassReader.AttrIterator iter = new ClassReader.AttrIterator();
     code.initAttributeIterator(iter);

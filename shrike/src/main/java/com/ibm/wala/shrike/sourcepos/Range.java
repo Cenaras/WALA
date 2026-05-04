@@ -16,6 +16,7 @@
  */
 
 package com.ibm.wala.shrike.sourcepos;
+import javax.annotation.Nullable;
 
 /**
  * This class represents a range in the source file.
@@ -45,7 +46,7 @@ public class Range {
    * @throws InvalidRangeException if end is before start or if the range is not undefined and start
    *     or end is undefined.
    */
-  Range(Position start, Position end) throws InvalidRangeException {
+  Range(@Nullable Position start, @Nullable Position end) throws InvalidRangeException {
     if (start == null) throw new InvalidRangeException(InvalidRangeException.Cause.START_UNDEFINED);
     if (end == null) throw new InvalidRangeException(InvalidRangeException.Cause.END_UNDEFINED);
     if (end.isBefore(start))

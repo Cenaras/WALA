@@ -9,12 +9,13 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeCT;
+import javax.annotation.Nullable;
 
 /** This class builds serializable InnerClasses attributes. */
 public final class InnerClassesWriter extends ClassWriter.Element {
   private final int attrID;
 
-  private int[] table;
+  @Nullable private int[] table;
 
   /**
    * Build an empty writer.

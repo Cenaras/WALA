@@ -35,6 +35,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.Writer;
 import java.util.Random;
+import javax.annotation.Nullable;
 
 /**
  * This is a demo class.
@@ -50,7 +51,7 @@ import java.util.Random;
  * Disassembled code is written to the file "report" under the current directory.
  */
 public class Mangler {
-  private static OfflineInstrumenter instrumenter;
+  @Nullable private static OfflineInstrumenter instrumenter;
 
   private static final boolean verify = true;
 

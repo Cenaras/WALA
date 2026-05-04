@@ -23,6 +23,8 @@ import com.ibm.wala.shrike.shrikeBT.Util;
 import com.ibm.wala.shrike.shrikeBT.info.LocalAllocator;
 import java.util.Arrays;
 import java.util.BitSet;
+import com.uber.nullaway.annotations.Initializer;
+import javax.annotation.Nullable;
 
 @Deprecated(forRemoval = true, since = "1.7.2")
 public final class MethodOptimizer {
@@ -332,7 +334,7 @@ public final class MethodOptimizer {
     }
   }
 
-  private void buildStackDefMap() {
+  @Initializer private void buildStackDefMap() {
     int[][] abstractStacks = new int[instructions.length][];
 
     for (int i = 0; i < instructions.length; i++) {

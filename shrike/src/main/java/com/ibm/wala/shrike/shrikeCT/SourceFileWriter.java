@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeCT;
+import javax.annotation.Nullable;
 
 /**
  * This class builds serializable SourceFile attributes.

@@ -40,6 +40,8 @@ import com.ibm.wala.shrike.shrikeBT.ThrowInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
 import java.util.BitSet;
 import java.util.List;
+import com.uber.nullaway.annotations.Initializer;
+import javax.annotation.Nullable;
 
 /**
  * This class typechecks intermediate code. It's very easy to use:
@@ -69,17 +71,17 @@ public final class Verifier extends Analyzer {
   final class VerifyVisitor extends TypeVisitor {
     private int curIndex;
 
-    private List<PathElement> curPath;
+    @Nullable private List<PathElement> curPath;
 
-    private FailureException ex;
+    @Nullable private FailureException ex;
 
     private String[] curStack;
 
     private String[] curLocals;
 
-    @Override
+    @Initializer @Override
     public void setState(
-        int offset, List<PathElement> path, String[] curStack, String[] curLocals) {
+        int offset, @Nullable List<PathElement> path, String[] curStack, String[] curLocals) {
       curIndex = offset;
       curPath = path;
       this.curStack = curStack;
@@ -299,7 +301,7 @@ public final class Verifier extends Analyzer {
       IInstruction[] instructions,
       ExceptionHandler[][] handlers,
       int[] instToBC,
-      String[][] vars) {
+      @Nullable String[][] vars) {
     super(isConstructor, isStatic, classType, signature, instructions, handlers, instToBC, vars);
   }
 
@@ -312,7 +314,7 @@ public final class Verifier extends Analyzer {
     super(info);
   }
 
-  public Verifier(MethodData info, int[] instToBC, String[][] vars) throws NullPointerException {
+  public Verifier(MethodData info, int[] instToBC, @Nullable String[][] vars) throws NullPointerException {
     super(info, instToBC, vars);
   }
 

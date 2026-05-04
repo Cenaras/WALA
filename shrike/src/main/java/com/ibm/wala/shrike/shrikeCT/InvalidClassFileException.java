@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeCT;
+import javax.annotation.Nullable;
 
 /**
  * This exception is thrown when we detect that the incoming class file data was not a valid class
@@ -26,7 +27,7 @@ public class InvalidClassFileException extends Exception {
    * @param offset the offset within the data where the invalidity was detected
    * @param s the reason the data is invalid
    */
-  public InvalidClassFileException(int offset, String s) {
+  public InvalidClassFileException(int offset, @Nullable String s) {
     super("Class file invalid at " + offset + ": " + s);
     this.offset = offset;
   }

@@ -20,6 +20,7 @@ package com.ibm.wala.shrike.sourcepos;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayDeque;
+import javax.annotation.Nullable;
 
 /**
  * This class represents the CharacterRangeTable attribute.
@@ -40,7 +41,7 @@ public final class CRTable extends PositionsAttribute {
   private static final String ERR_NO_CRT_ENTRY = "No CRT entry found for program counter %1$s.";
 
   /** Stores the CharacterRangeTable data */
-  private CRTData[] crt;
+  @Nullable private CRTData[] crt;
 
   /**
    * Creates a new instance of CRTable.

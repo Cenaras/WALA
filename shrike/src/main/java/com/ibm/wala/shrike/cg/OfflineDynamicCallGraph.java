@@ -46,6 +46,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Map;
 import org.jspecify.annotations.NonNull;
+import javax.annotation.Nullable;
 
 /**
  * Class files are taken as input arguments (or if there are none, from standard input). The methods
@@ -111,7 +112,7 @@ public class OfflineDynamicCallGraph {
 
   private static Class<?> runtime = Runtime.class;
 
-  private static StringFilter filter;
+  @Nullable private static StringFilter filter;
 
   private static final ClassHierarchyStore cha = new ClassHierarchyStore();
 
@@ -170,7 +171,7 @@ public class OfflineDynamicCallGraph {
     instrumenter.close();
   }
 
-  static ClassWriter doClass(final ClassInstrumenter ci, Writer w)
+  @Nullable static ClassWriter doClass(final ClassInstrumenter ci, Writer w)
       throws InvalidClassFileException, IOException, FailureException {
     final String className = ci.getReader().getName();
     if (filter != null && filter.test(className)) {
@@ -470,12 +471,12 @@ public class OfflineDynamicCallGraph {
               }
             }
 
-            private int findExistingEntry(Object o) {
+            private int findExistingEntry(@Nullable Object o) {
               return entries.getOrDefault(o, -1);
             }
 
             @Override
-            protected int addCPEntry(Object o, int size) {
+            protected int addCPEntry(@Nullable Object o, int size) {
               int entry = findExistingEntry(o);
               if (entry != -1) {
                 return entry;

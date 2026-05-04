@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 /** This class represents the ?aload instructions. */
 public final class ArrayLoadInstruction extends Instruction implements IArrayLoadInstruction {
@@ -61,7 +62,7 @@ public final class ArrayLoadInstruction extends Instruction implements IArrayLoa
   }
 
   @Override
-  public String getPushedType(String[] types) throws IllegalArgumentException {
+  public String getPushedType(@Nullable String[] types) throws IllegalArgumentException {
 
     if (types == null) {
       return getType();

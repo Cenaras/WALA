@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 public final class NewInstruction extends Instruction {
   private final String type;
@@ -95,7 +96,7 @@ public final class NewInstruction extends Instruction {
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return type;
   }
 

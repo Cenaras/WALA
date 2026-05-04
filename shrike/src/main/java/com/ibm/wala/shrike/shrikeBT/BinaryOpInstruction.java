@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 /**
  * This class represents binary operator instructions for which the operands and the result all have
@@ -96,7 +97,7 @@ public final class BinaryOpInstruction extends Instruction implements IBinaryOpI
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return getType();
   }
 

@@ -16,6 +16,7 @@ import com.ibm.wala.util.debug.Assertions;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
+import javax.annotation.Nullable;
 
 /**
  * This class reads Annotations attributes, e.g., RuntimeInvisibleAnnotations.
@@ -363,7 +364,7 @@ public class AnnotationsReader extends AttributeReader {
     return false;
   }
 
-  public static AnnotationsReader getReaderForAnnotation(
+  @Nullable public static AnnotationsReader getReaderForAnnotation(
       AnnotationType type, ClassReader.AttrIterator iter) {
     // search for the desired attribute
     final String attrName = type.toString();

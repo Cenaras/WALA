@@ -28,6 +28,7 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 import java.util.zip.ZipEntry;
+import javax.annotation.Nullable;
 
 /**
  * This class provides functionality for performing offline instrumentation. It is subclassed with
@@ -42,7 +43,7 @@ public abstract class OfflineInstrumenterBase {
 
   private final BitSet ignoringInputs = new BitSet();
 
-  private File outputFile;
+  @Nullable private File outputFile;
 
   private boolean passUnmodifiedClasses = false;
 
@@ -50,11 +51,11 @@ public abstract class OfflineInstrumenterBase {
 
   private JarFile cachedJar;
 
-  private File cachedJarFile;
+  @Nullable private File cachedJarFile;
 
-  private ManifestBuilder manifestBuilder;
+  @Nullable private ManifestBuilder manifestBuilder;
 
-  protected ClassHierarchyProvider cha;
+  @Nullable protected ClassHierarchyProvider cha;
 
   /**
    * This installs a ManifestBuilder callback that this class will notify whenever an entry has been
@@ -73,7 +74,7 @@ public abstract class OfflineInstrumenterBase {
    * This class represents a resource which can be opened and read; either a file or a JAR entry.
    */
   abstract static class Input {
-    private String className;
+    @Nullable private String className;
 
     /** Tell us what the classname is supposed to be, if it's a class file. */
     public final void setClassName(String c) {
@@ -81,7 +82,7 @@ public abstract class OfflineInstrumenterBase {
     }
 
     /** Returns the classname if it has been set. */
-    public final String getClassName() {
+    @Nullable public final String getClassName() {
       return className;
     }
 
@@ -346,9 +347,9 @@ public abstract class OfflineInstrumenterBase {
 
   protected abstract String getClassName(Object cl);
 
-  protected abstract void writeClassTo(Object cl, Object mods, OutputStream s) throws IOException;
+  protected abstract void writeClassTo(Object cl, @Nullable Object mods, OutputStream s) throws IOException;
 
-  protected final Object internalNextClass() throws IOException {
+  @Nullable protected final Object internalNextClass() throws IOException {
     while (true) {
       if (inputIndex >= inputs.size()) {
         return null;
@@ -378,7 +379,7 @@ public abstract class OfflineInstrumenterBase {
    *
    * @return the resource name, or null if no class has been returned yet
    */
-  public final String getLastClassResourceName() {
+  @Nullable public final String getLastClassResourceName() {
     if (inputIndex < 1) {
       return null;
     } else {
@@ -388,7 +389,7 @@ public abstract class OfflineInstrumenterBase {
   }
 
   /** Returns the File we are storing classes into. */
-  public final File getOutputFile() {
+  @Nullable public final File getOutputFile() {
     return outputFile;
   }
 
@@ -408,7 +409,7 @@ public abstract class OfflineInstrumenterBase {
   }
 
   /** Set the JAR Comment for the output JAR. */
-  public final void setJARComment(String comment) throws IOException, IllegalStateException {
+  public final void setJARComment(@Nullable String comment) throws IOException, IllegalStateException {
     makeOutputJar();
     outputJar.setComment(comment);
   }
@@ -433,7 +434,7 @@ public abstract class OfflineInstrumenterBase {
     ignoringInputs.set(inputIndex - 1);
   }
 
-  private static byte[] cachedBuf;
+  @Nullable private static byte[] cachedBuf;
 
   private static synchronized byte[] makeBuf() {
     if (cachedBuf != null) {

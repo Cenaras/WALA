@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 /** This class represents arraylength instructions. */
 public final class ArrayLengthInstruction extends Instruction {
@@ -38,7 +39,7 @@ public final class ArrayLengthInstruction extends Instruction {
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return Constants.TYPE_int;
   }
 

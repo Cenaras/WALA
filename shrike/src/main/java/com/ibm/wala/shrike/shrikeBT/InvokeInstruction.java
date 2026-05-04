@@ -9,16 +9,17 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+import javax.annotation.Nullable;
 
 /** This class represents method invocation instructions. */
 public class InvokeInstruction extends Instruction implements IInvokeInstruction {
-  protected String type;
+  @Nullable protected String type;
 
-  protected String classType;
+  @Nullable protected String classType;
 
-  protected String methodName;
+  @Nullable protected String methodName;
 
-  InvokeInstruction(short opcode, String type, String classType, String methodName) {
+  InvokeInstruction(short opcode, @Nullable String type, @Nullable String classType, @Nullable String methodName) {
     super(opcode);
     this.type = type;
     this.classType = classType;
@@ -59,7 +60,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
     return new InvokeInstruction(opcode, type, className, methodName);
   }
 
-  ConstantPoolReader getLazyConstantPool() {
+  @Nullable ConstantPoolReader getLazyConstantPool() {
     return null;
   }
 
@@ -176,7 +177,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
         + Util.getParamsCount(getMethodSignature());
   }
 
-  @Override
+  @Nullable @Override
   public final String getPushedType(String[] types) {
     String t = Util.getReturnType(getMethodSignature());
     if (t.equals(Constants.TYPE_void)) {

@@ -22,6 +22,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.zip.GZIPOutputStream;
+import javax.annotation.Nullable;
 
 public class Runtime {
   public interface Policy {
@@ -52,8 +53,8 @@ public class Runtime {
           System.getProperty("dynamicCGFilter"),
           System.getProperty("policyClass", "com.ibm.wala.shrike.cg.Runtime$DefaultPolicy"));
 
-  private PrintWriter output;
-  private StringFilter filter;
+  @Nullable private PrintWriter output;
+  @Nullable private StringFilter filter;
   private Policy handleCallback;
   private final ThreadLocal<String> currentSite = new ThreadLocal<>();
 

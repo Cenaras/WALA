@@ -36,6 +36,7 @@ import com.ibm.wala.shrike.shrikeCT.StackMapTableWriter;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * This class provides a convenient way to instrument every method in a class. It assumes you are
@@ -59,10 +60,10 @@ public final class ClassInstrumenter {
 
   private final String inputName;
 
-  private final ClassHierarchyProvider cha;
+  @Nullable private final ClassHierarchyProvider cha;
 
   /** Create a class instrumenter from raw bytes. */
-  public ClassInstrumenter(String inputName, byte[] bytes, ClassHierarchyProvider cha)
+  public ClassInstrumenter(String inputName, byte[] bytes, @Nullable ClassHierarchyProvider cha)
       throws InvalidClassFileException {
     this(inputName, new ClassReader(bytes), cha);
   }
@@ -88,7 +89,7 @@ public final class ClassInstrumenter {
    *
    * @throws IllegalArgumentException if cr is null
    */
-  public ClassInstrumenter(String inputName, ClassReader cr, ClassHierarchyProvider cha) {
+  public ClassInstrumenter(String inputName, ClassReader cr, @Nullable ClassHierarchyProvider cha) {
     if (cr == null) {
       throw new IllegalArgumentException("cr is null");
     }
@@ -349,7 +350,7 @@ public final class ClassInstrumenter {
     return code;
   }
 
-  private LineNumberTableWriter makeNewLines(
+  @Nullable private LineNumberTableWriter makeNewLines(
       ClassWriter w, CodeReader oldCode, Compiler.Output output) throws InvalidClassFileException {
     final int[] newLineMap;
     int[] oldLineMap = LineNumberTableReader.makeBytecodeToSourceMap(oldCode);
@@ -381,7 +382,7 @@ public final class ClassInstrumenter {
     }
   }
 
-  private static LocalVariableTableWriter makeNewLocals(
+  @Nullable private static LocalVariableTableWriter makeNewLocals(
       ClassWriter w, CodeReader oldCode, Compiler.Output output) throws InvalidClassFileException {
     int[][] oldMap = LocalVariableTableReader.makeVarMap(oldCode);
     if (oldMap != null) {

@@ -29,6 +29,7 @@ import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 public class StackMapTableWriter extends Element {
   private final byte[] data;
@@ -68,9 +69,9 @@ public class StackMapTableWriter extends Element {
       ClassWriter writer,
       MethodData method,
       Output output,
-      ClassHierarchyProvider cha,
-      String[][] vars,
-      List<StackMapFrame> reuseFrames)
+      @Nullable ClassHierarchyProvider cha,
+      @Nullable String[][] vars,
+      @Nullable List<StackMapFrame> reuseFrames)
       throws FailureException, IOException {
     this(writer, stackMapTable(method, output, cha, vars, reuseFrames));
   }
@@ -215,9 +216,9 @@ public class StackMapTableWriter extends Element {
   public static List<StackMapFrame> stackMapTable(
       MethodData method,
       Output output,
-      ClassHierarchyProvider cha,
-      String[][] vars,
-      List<StackMapFrame> reuseFrames)
+      @Nullable ClassHierarchyProvider cha,
+      @Nullable String[][] vars,
+      @Nullable List<StackMapFrame> reuseFrames)
       throws FailureException {
     int idx = 0;
 

@@ -13,6 +13,7 @@ package com.ibm.wala.shrike.shrikeBT;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
+import javax.annotation.Nullable;
 
 /**
  * This class is a container for a bunch of information that we might know about a method. It's here
@@ -229,7 +230,7 @@ public final class MethodData {
    *
    * @return the annotation or null if there isn't one
    */
-  public Results getInfo(Object key) {
+  @Nullable public Results getInfo(Object key) {
     return map.get(key);
   }
 

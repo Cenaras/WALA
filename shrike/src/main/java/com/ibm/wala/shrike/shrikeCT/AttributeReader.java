@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeCT;
+import javax.annotation.Nullable;
 
 /**
  * This is a base class for "attribute readers", the classes which provide access to the contents of

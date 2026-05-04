@@ -17,6 +17,7 @@ import com.ibm.wala.shrike.shrikeCT.InvalidClassFileException;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import javax.annotation.Nullable;
 
 /**
  * This class provides a convenient way to iterate through a collection of Java classes and
@@ -36,7 +37,7 @@ public final class OfflineInstrumenter extends OfflineInstrumenterBase {
     }
   }
 
-  @Override
+  @Nullable @Override
   protected String getClassName(Object cl) {
     try {
       return ((ClassInstrumenter) cl).getReader().getName().replace('/', '.');
@@ -46,7 +47,7 @@ public final class OfflineInstrumenter extends OfflineInstrumenterBase {
   }
 
   @Override
-  protected void writeClassTo(Object cl, Object mods, OutputStream s) throws IOException {
+  protected void writeClassTo(Object cl, @Nullable Object mods, OutputStream s) throws IOException {
     ClassInstrumenter ci = (ClassInstrumenter) cl;
     ClassWriter cw = (ClassWriter) mods;
     if (cw == null) {
@@ -57,7 +58,7 @@ public final class OfflineInstrumenter extends OfflineInstrumenterBase {
   }
 
   /** Get the next class to be instrumented. */
-  public ClassInstrumenter nextClass() throws IOException {
+  @Nullable public ClassInstrumenter nextClass() throws IOException {
     return (ClassInstrumenter) internalNextClass();
   }
 

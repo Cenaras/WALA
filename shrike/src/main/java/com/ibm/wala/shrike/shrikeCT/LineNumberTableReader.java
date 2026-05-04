@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeCT;
+import javax.annotation.Nullable;
 
 /**
  * This class reads LineNumberTable attributes.
@@ -50,7 +51,7 @@ public final class LineNumberTableReader extends AttributeReader {
    * @return an array mapping each byte of the bytecode bytes to the line number that that byte
    *     belongs to, or null if there is no line number data in the Code
    */
-  public static int[] makeBytecodeToSourceMap(CodeReader code)
+  @Nullable public static int[] makeBytecodeToSourceMap(CodeReader code)
       throws InvalidClassFileException, IllegalArgumentException {
 
     if (code == null) {

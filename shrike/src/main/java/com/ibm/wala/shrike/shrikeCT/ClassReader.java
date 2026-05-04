@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeCT;
+import javax.annotation.Nullable;
 
 /**
  * This is the core class for reading class file data.
@@ -195,7 +196,7 @@ public final class ClassReader implements ClassConstants {
     return getUShort(classInfoOffset + 2);
   }
 
-  String getClassFromAddress(int addr) throws InvalidClassFileException {
+  @Nullable String getClassFromAddress(int addr) throws InvalidClassFileException {
     int c = getUShort(addr);
     if (c == 0) {
       return null;
@@ -231,7 +232,7 @@ public final class ClassReader implements ClassConstants {
    * @return the superclass name in JVM format (e.g., java/lang/Object), or null if this class is
    *     java.lang.Object
    */
-  public String getSuperName() throws InvalidClassFileException {
+  @Nullable public String getSuperName() throws InvalidClassFileException {
     return getClassFromAddress(classInfoOffset + 4);
   }
 

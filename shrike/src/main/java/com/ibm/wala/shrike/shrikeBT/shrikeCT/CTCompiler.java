@@ -16,6 +16,7 @@ import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
 import com.ibm.wala.shrike.shrikeCT.ClassWriter;
 import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser.ReferenceToken;
 import java.util.Random;
+import javax.annotation.Nullable;
 
 /**
  * This class lets you compile ShrikeBT intermediate code into real Java bytecodes using ShrikeCT.
@@ -52,22 +53,22 @@ public final class CTCompiler extends Compiler {
   }
 
   @Override
-  protected int allocateConstantPoolString(String v) {
+  protected int allocateConstantPoolString(@Nullable String v) {
     return cw.addCPString(v);
   }
 
   @Override
-  protected int allocateConstantPoolClassType(String c) {
+  protected int allocateConstantPoolClassType(@Nullable String c) {
     return cw.addCPClass(convertTypeToClass(c));
   }
 
   @Override
-  protected int allocateConstantPoolMethodType(String c) {
+  protected int allocateConstantPoolMethodType(@Nullable String c) {
     return cw.addCPMethodType(c);
   }
 
   @Override
-  protected int allocateConstantPoolMethodHandle(ReferenceToken c) {
+  protected int allocateConstantPoolMethodHandle(@Nullable ReferenceToken c) {
     return cw.addCPMethodHandle(c);
   }
 
@@ -82,7 +83,7 @@ public final class CTCompiler extends Compiler {
    *
    * @throws IllegalArgumentException if s is null
    */
-  public static String convertTypeToClass(String s) {
+  public static String convertTypeToClass(@Nullable String s) {
     if (s == null) {
       throw new IllegalArgumentException("s is null");
     }

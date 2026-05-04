@@ -18,6 +18,7 @@
 package com.ibm.wala.shrike.sourcepos;
 
 import com.ibm.wala.shrike.sourcepos.InvalidRangeException.Cause;
+import javax.annotation.Nullable;
 
 /**
  * This class represents an entry in the CharacterRangeTable.

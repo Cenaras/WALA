@@ -13,6 +13,8 @@ package com.ibm.wala.shrike.shrikeBT;
 import com.ibm.wala.shrike.shrikeBT.IBinaryOpInstruction.Operator;
 import java.util.ArrayList;
 import java.util.Arrays;
+import com.uber.nullaway.annotations.Initializer;
+import javax.annotation.Nullable;
 
 /**
  * A Decoder translates a method's Java bytecode into shrikeBT code, i.e. an array of Instruction
@@ -1005,7 +1007,7 @@ public abstract class Decoder implements Constants {
    * @throws InvalidBytecodeException the incoming code is invalid and would fail Java bytecode
    *     verification
    */
-  public final void decode() throws InvalidBytecodeException {
+  @Initializer public final void decode() throws InvalidBytecodeException {
     byte[] stackWords = new byte[code.length * 2];
 
     decoded = new ArrayList<>();
