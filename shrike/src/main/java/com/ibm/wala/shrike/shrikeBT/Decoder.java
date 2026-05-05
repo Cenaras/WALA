@@ -14,6 +14,7 @@ import com.ibm.wala.shrike.shrikeBT.IBinaryOpInstruction.Operator;
 import com.uber.nullaway.annotations.Initializer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import javax.annotation.Nullable;
 
 /**
  * A Decoder translates a method's Java bytecode into shrikeBT code, i.e. an array of Instruction
@@ -170,7 +171,7 @@ public abstract class Decoder implements Constants {
 
   private int[] JSRs;
 
-  private RetInfo[] retInfo;
+  @Nullable private RetInfo[] retInfo;
 
   /**
    * This constructor is only supposed to be used by subclasses.
@@ -279,6 +280,10 @@ public abstract class Decoder implements Constants {
   }
 
   private boolean doesSubroutineReturn(int sub) {
+    if (retInfo == null) {
+      return false;
+    }
+
     for (RetInfo element : retInfo) {
       if (element != null && element.sub == sub) {
         return true;
@@ -291,7 +296,7 @@ public abstract class Decoder implements Constants {
     while (true) {
       if (visited[addr]) {
         return 0;
-      } else if (retInfo[addr] != null && retInfo[addr].retVar == v) {
+      } else if (retInfo != null && retInfo[addr] != null && retInfo[addr].retVar == v) {
         return addr;
       } else {
         int offset = decodedOffset[addr];
@@ -408,10 +413,12 @@ public abstract class Decoder implements Constants {
     int retAddr = findReturn(subAddr);
     if (retAddr > 0) {
       RetInfo r = retInfo[retAddr];
-      r.sub = subAddr;
-      byte[] cloneStackWords = new byte[r.stackWords.length];
-      System.arraycopy(r.stackWords, 0, cloneStackWords, 0, cloneStackWords.length);
-      decodeAt(retToAddr, r.stackLen, cloneStackWords);
+      if (r != null) {
+        r.sub = subAddr;
+        byte[] cloneStackWords = new byte[r.stackWords.length];
+        System.arraycopy(r.stackWords, 0, cloneStackWords, 0, cloneStackWords.length);
+        decodeAt(retToAddr, r.stackLen, cloneStackWords);
+      }
     }
   }
 
