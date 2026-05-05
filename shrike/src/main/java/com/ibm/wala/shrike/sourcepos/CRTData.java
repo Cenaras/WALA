@@ -134,7 +134,7 @@ public final class CRTData {
         case END_BEFORE_START:
           throw new InvalidCRTDataException(
               WARN_END_BEFORE_START,
-              source_start.toString(),
+              Nullability.castToNonnull(source_start).toString(),
               Nullability.castToNonnull(source_end).toString());
         case START_UNDEFINED:
           throw new InvalidCRTDataException(WARN_START_UNDEFINED);
