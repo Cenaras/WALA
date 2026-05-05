@@ -218,7 +218,7 @@ public final class MethodEditor {
 
     final int[] labelDefs;
 
-    ExceptionHandler[] additionalHandlers;
+    @Nullable ExceptionHandler[] additionalHandlers;
 
     int originalBytecode;
 
