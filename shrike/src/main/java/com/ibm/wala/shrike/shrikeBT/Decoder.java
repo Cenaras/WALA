@@ -170,7 +170,7 @@ public abstract class Decoder implements Constants {
 
   @Nullable private int[] belongsToSub;
 
-  private int[] JSRs;
+  @Nullable private int[] JSRs;
 
   @Nullable private RetInfo[] retInfo;
 
@@ -336,8 +336,8 @@ public abstract class Decoder implements Constants {
           }
         }
 
-        if (JSRs[addr] != 0) {
-          if (!doesSubroutineReturn(JSRs[addr])) {
+        if (Nullability.castToNonnull(JSRs)[addr] != 0) {
+          if (!doesSubroutineReturn(Nullability.castToNonnull(JSRs)[addr])) {
             return 0;
           }
         } else {
@@ -446,13 +446,16 @@ public abstract class Decoder implements Constants {
       }
 
       Instruction instr = null;
-      if (size > 0 && JSRs[addr] == 0 && decoded != null) {
-        int offset = Nullability.castToNonnull(decodedOffset)[addr];
-        instr = decoded.get(offset + size - 1);
-        int[] targets = instr.getBranchTargets();
-        for (int target : targets) {
-          if (target >= 0) {
-            assignReachablesToSubroutine(target, sub);
+      if (size > 0 && decoded != null) {
+        int[] jsrs = Nullability.castToNonnull(JSRs);
+        if (jsrs[addr] == 0) {
+          int offset = Nullability.castToNonnull(decodedOffset)[addr];
+          instr = decoded.get(offset + size - 1);
+          int[] targets = instr.getBranchTargets();
+          for (int target : targets) {
+            if (target >= 0) {
+              assignReachablesToSubroutine(target, sub);
+            }
           }
         }
       }
@@ -460,8 +463,12 @@ public abstract class Decoder implements Constants {
       if (instr != null && !instr.isFallThrough()) {
         return;
       }
-      if (JSRs[addr] != 0 && !doesSubroutineReturn(JSRs[addr])) {
-        return;
+      if (JSRs != null) {
+        int[] jsrs = Nullability.castToNonnull(JSRs);
+        if (Nullability.castToNonnull(JSRs)[addr] != 0
+            && !doesSubroutineReturn(Nullability.castToNonnull(JSRs)[addr])) {
+          return;
+        }
       }
 
       do {
@@ -473,15 +480,15 @@ public abstract class Decoder implements Constants {
   private void assignSubroutine(int sub) {
     assignReachablesToSubroutine(sub, sub);
 
-    if (belongsToSub == null) {
+    if (belongsToSub == null || JSRs == null) {
       return;
     }
 
     for (int i = 0; i < Nullability.castToNonnull(belongsToSub).length; i++) {
-      if (JSRs[i] > 0
+      if (Nullability.castToNonnull(JSRs)[i] > 0
           && Nullability.castToNonnull(belongsToSub)[i] == sub
-          && Nullability.castToNonnull(belongsToSub)[JSRs[i]] < 0) {
-        assignSubroutine(JSRs[i]);
+          && Nullability.castToNonnull(belongsToSub)[Nullability.castToNonnull(JSRs)[i]] < 0) {
+        assignSubroutine(Nullability.castToNonnull(JSRs)[i]);
       }
     }
   }
@@ -980,13 +987,17 @@ public abstract class Decoder implements Constants {
       return len;
     }
 
+    if (JSRs == null) {
+      return len;
+    }
+
     for (int i = sub; i < Nullability.castToNonnull(belongsToSub).length; i++) {
       if (Nullability.castToNonnull(belongsToSub)[i] == sub) {
         if (decodedSize != null) {
           len += Nullability.castToNonnull(decodedSize)[i];
         }
-        if (JSRs[i] > 0) {
-          len += computeSubroutineLength(JSRs[i]);
+        if (Nullability.castToNonnull(JSRs)[i] > 0) {
+          len += computeSubroutineLength(Nullability.castToNonnull(JSRs)[i]);
         }
       }
     }
@@ -1002,7 +1013,8 @@ public abstract class Decoder implements Constants {
 
     int subStart = newCodeIndex;
     int[] map = callerMap.clone();
-    int sub = JSRs[callSite];
+    int[] jss = Nullability.castToNonnull(JSRs);
+    int sub = Nullability.castToNonnull(JSRs)[callSite];
 
     int[] belongsToSub = Nullability.castToNonnull(this.belongsToSub);
 
@@ -1040,7 +1052,7 @@ public abstract class Decoder implements Constants {
 
     // resolve callee subroutines
     for (int i = sub; i < Nullability.castToNonnull(belongsToSub).length; i++) {
-      if (belongsToSub[i] == sub && JSRs[i] > 0) {
+      if (belongsToSub[i] == sub && jss[i] > 0) {
         newCodeIndex = appendSubroutineCode(i, newCodeIndex, map);
       }
     }
@@ -1080,7 +1092,7 @@ public abstract class Decoder implements Constants {
     if (belongsToSub != null) {
       for (int i = 0; i < belongsToSub.length; i++) {
         if (belongsToSub[i] == 0) {
-          if (JSRs[i] > 0) {
+          if (JSRs != null && JSRs[i] > 0) {
             instructionsLen += computeSubroutineLength(JSRs[i]);
           }
         } else if (belongsToSub[i] > 0) {
