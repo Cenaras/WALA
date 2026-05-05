@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeBT.tools;
 
 import com.ibm.wala.shrike.shrikeBT.analysis.ClassHierarchyProvider;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -47,9 +48,9 @@ public abstract class OfflineInstrumenterBase {
 
   private boolean passUnmodifiedClasses = false;
 
-  private JarOutputStream outputJar;
+  @Nullable private JarOutputStream outputJar;
 
-  private JarFile cachedJar;
+  @Nullable private JarFile cachedJar;
 
   @Nullable private File cachedJarFile;
 
@@ -152,6 +153,7 @@ public abstract class OfflineInstrumenterBase {
    * finished with this OfflineInstrumente completely. Also, this JarFile will be closed the next
    * time someone calls openCachedJar.
    */
+  @SuppressWarnings("NullAway")
   private JarFile openCachedJar(File file) throws IOException {
     if (cachedJarFile == null || !cachedJarFile.equals(file)) {
       if (cachedJar != null) {
@@ -409,7 +411,7 @@ public abstract class OfflineInstrumenterBase {
       BufferedOutputStream s = new BufferedOutputStream(outputJar);
       writeClassTo(cf, mods, s);
       s.flush();
-      outputJar.closeEntry();
+      endOutputJarEntry();
       return true;
     }
   }
@@ -418,6 +420,9 @@ public abstract class OfflineInstrumenterBase {
   public final void setJARComment(@Nullable String comment)
       throws IOException, IllegalStateException {
     makeOutputJar();
+    if (outputJar == null) {
+      throw new IllegalStateException("output jar is null");
+    }
     outputJar.setComment(comment);
   }
 
@@ -517,8 +522,11 @@ public abstract class OfflineInstrumenterBase {
             newEntry.setExtra(entry.getExtra());
             newEntry.setTime(entry.getTime());
             putNextEntry(newEntry);
-            copyStream(s, outputJar);
-            outputJar.closeEntry();
+            copyStream(s, Nullability.castToNonnull(outputJar));
+            if (outputJar == null) {
+              throw new IllegalStateException("output jar is null");
+            }
+            Nullability.castToNonnull(outputJar).closeEntry();
           }
         } else {
           throw new Error("Unknown non-class input: " + in);
@@ -531,10 +539,17 @@ public abstract class OfflineInstrumenterBase {
             String entryName = toEntryName(getClassName(cl));
             if (!entryNames.contains(entryName)) {
               putNextEntry(new ZipEntry(entryName));
-              BufferedOutputStream clOut = new BufferedOutputStream(outputJar);
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              BufferedOutputStream clOut =
+                  new BufferedOutputStream(Nullability.castToNonnull(outputJar));
               writeClassTo(cl, null, clOut);
               clOut.flush();
-              outputJar.closeEntry();
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              Nullability.castToNonnull(outputJar).closeEntry();
             }
           }
         } else {
@@ -542,10 +557,17 @@ public abstract class OfflineInstrumenterBase {
           if (!entryNames.contains(entryName)) {
             try (final BufferedInputStream s = new BufferedInputStream(in.open())) {
               putNextEntry(new ZipEntry(entryName));
-              BufferedOutputStream clOut = new BufferedOutputStream(outputJar);
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              BufferedOutputStream clOut =
+                  new BufferedOutputStream(Nullability.castToNonnull(outputJar));
               copyStream(s, clOut);
               clOut.flush();
-              outputJar.closeEntry();
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              Nullability.castToNonnull(outputJar).closeEntry();
             }
           }
         }
