@@ -37,7 +37,8 @@ public class BootstrapMethodsReader extends AttributeReader {
 
     int callArgumentCount();
 
-    @Nullable Object callArgument(ClassLoader cl, int i);
+    @Nullable
+    Object callArgument(ClassLoader cl, int i);
 
     int callArgumentIndex(int i);
 
@@ -129,7 +130,8 @@ public class BootstrapMethodsReader extends AttributeReader {
               return cr.getUShort(index);
             }
 
-            @Nullable @Override
+            @Nullable
+            @Override
             public Object callArgument(ClassLoader cl, int i) {
               try {
                 int index = callArgumentIndex(i);

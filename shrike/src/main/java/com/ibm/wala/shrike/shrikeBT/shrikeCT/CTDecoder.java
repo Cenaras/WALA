@@ -17,7 +17,6 @@ import com.ibm.wala.shrike.shrikeCT.ClassReader;
 import com.ibm.wala.shrike.shrikeCT.CodeReader;
 import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser;
 import com.ibm.wala.shrike.shrikeCT.InvalidClassFileException;
-import javax.annotation.Nullable;
 
 /** This class decodes Java bytecodes into ShrikeBT code using a ShrikeCT class reader. */
 public final class CTDecoder extends Decoder {

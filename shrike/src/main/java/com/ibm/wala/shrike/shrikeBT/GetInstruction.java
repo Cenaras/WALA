@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+
 import javax.annotation.Nullable;
 
 /** This class represents get and getstatic instructions. */
@@ -19,14 +20,16 @@ public class GetInstruction extends Instruction implements IGetInstruction {
 
   @Nullable protected String fieldName;
 
-  GetInstruction(short opcode, @Nullable String type, @Nullable String classType, @Nullable String fieldName) {
+  GetInstruction(
+      short opcode, @Nullable String type, @Nullable String classType, @Nullable String fieldName) {
     super(opcode);
     this.type = type;
     this.classType = classType;
     this.fieldName = fieldName;
   }
 
-  @Nullable ConstantPoolReader getLazyConstantPool() {
+  @Nullable
+  ConstantPoolReader getLazyConstantPool() {
     return null;
   }
 

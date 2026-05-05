@@ -82,7 +82,8 @@ public abstract class OfflineInstrumenterBase {
     }
 
     /** Returns the classname if it has been set. */
-    @Nullable public final String getClassName() {
+    @Nullable
+    public final String getClassName() {
       return className;
     }
 
@@ -347,9 +348,11 @@ public abstract class OfflineInstrumenterBase {
 
   protected abstract String getClassName(Object cl);
 
-  protected abstract void writeClassTo(Object cl, @Nullable Object mods, OutputStream s) throws IOException;
+  protected abstract void writeClassTo(Object cl, @Nullable Object mods, OutputStream s)
+      throws IOException;
 
-  @Nullable protected final Object internalNextClass() throws IOException {
+  @Nullable
+  protected final Object internalNextClass() throws IOException {
     while (true) {
       if (inputIndex >= inputs.size()) {
         return null;
@@ -379,7 +382,8 @@ public abstract class OfflineInstrumenterBase {
    *
    * @return the resource name, or null if no class has been returned yet
    */
-  @Nullable public final String getLastClassResourceName() {
+  @Nullable
+  public final String getLastClassResourceName() {
     if (inputIndex < 1) {
       return null;
     } else {
@@ -389,7 +393,8 @@ public abstract class OfflineInstrumenterBase {
   }
 
   /** Returns the File we are storing classes into. */
-  @Nullable public final File getOutputFile() {
+  @Nullable
+  public final File getOutputFile() {
     return outputFile;
   }
 
@@ -409,7 +414,8 @@ public abstract class OfflineInstrumenterBase {
   }
 
   /** Set the JAR Comment for the output JAR. */
-  public final void setJARComment(@Nullable String comment) throws IOException, IllegalStateException {
+  public final void setJARComment(@Nullable String comment)
+      throws IOException, IllegalStateException {
     makeOutputJar();
     outputJar.setComment(comment);
   }

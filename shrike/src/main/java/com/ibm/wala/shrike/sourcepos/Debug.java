@@ -198,7 +198,8 @@ public final class Debug {
     }
   }
 
-  @Nullable public static PrintStream getStream(LogLevel level) {
+  @Nullable
+  public static PrintStream getStream(LogLevel level) {
     LogStream logStream = logStreams.get(level);
     if (OUT_STREAM != null && logStream == null) {
       logStream = new LogStream(OUT_STREAM, level);

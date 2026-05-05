@@ -54,7 +54,8 @@ public final class SourcePositionTableReader extends AttributeReader {
     }
   }
 
-  @Nullable public static Position findParameterPosition(int methodNr, CodeReader code)
+  @Nullable
+  public static Position findParameterPosition(int methodNr, CodeReader code)
       throws InvalidClassFileException, IOException {
     if (code == null) {
       throw new IllegalArgumentException();
@@ -81,7 +82,8 @@ public final class SourcePositionTableReader extends AttributeReader {
     return params;
   }
 
-  @Nullable public static Position[] makeBytecodeToPositionMap(CodeReader code)
+  @Nullable
+  public static Position[] makeBytecodeToPositionMap(CodeReader code)
       throws InvalidClassFileException, IOException {
     if (code == null) {
       throw new IllegalArgumentException();
@@ -142,7 +144,8 @@ public final class SourcePositionTableReader extends AttributeReader {
     }
   }
 
-  @Nullable private static Position convert(Range r) {
+  @Nullable
+  private static Position convert(Range r) {
     Position pos = null;
 
     if (r != null) {

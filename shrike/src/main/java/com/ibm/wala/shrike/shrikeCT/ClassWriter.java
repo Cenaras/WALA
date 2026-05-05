@@ -630,7 +630,8 @@ public class ClassWriter implements ClassConstants {
    * @param type the method type in JVM format (e.g., V(ILjava/lang/Object;) )
    * @param attributes the attributes in raw form, one Element per attribute
    */
-  public void addMethod(int access, @Nullable String name, @Nullable String type, Element[] attributes) {
+  public void addMethod(
+      int access, @Nullable String name, @Nullable String type, Element[] attributes) {
     addMethod(access, addCPUtf8(name), addCPUtf8(type), attributes);
   }
 

@@ -350,7 +350,8 @@ public final class ClassInstrumenter {
     return code;
   }
 
-  @Nullable private LineNumberTableWriter makeNewLines(
+  @Nullable
+  private LineNumberTableWriter makeNewLines(
       ClassWriter w, CodeReader oldCode, Compiler.Output output) throws InvalidClassFileException {
     final int[] newLineMap;
     int[] oldLineMap = LineNumberTableReader.makeBytecodeToSourceMap(oldCode);
@@ -382,7 +383,8 @@ public final class ClassInstrumenter {
     }
   }
 
-  @Nullable private static LocalVariableTableWriter makeNewLocals(
+  @Nullable
+  private static LocalVariableTableWriter makeNewLocals(
       ClassWriter w, CodeReader oldCode, Compiler.Output output) throws InvalidClassFileException {
     int[][] oldMap = LocalVariableTableReader.makeVarMap(oldCode);
     if (oldMap != null) {

@@ -33,7 +33,6 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.PrintStream;
 import java.io.Writer;
-import javax.annotation.Nullable;
 
 /**
  * This is a demo class.

@@ -37,7 +37,8 @@ public final class OfflineInstrumenter extends OfflineInstrumenterBase {
     }
   }
 
-  @Nullable @Override
+  @Nullable
+  @Override
   protected String getClassName(Object cl) {
     try {
       return ((ClassInstrumenter) cl).getReader().getName().replace('/', '.');
@@ -58,7 +59,8 @@ public final class OfflineInstrumenter extends OfflineInstrumenterBase {
   }
 
   /** Get the next class to be instrumented. */
-  @Nullable public ClassInstrumenter nextClass() throws IOException {
+  @Nullable
+  public ClassInstrumenter nextClass() throws IOException {
     return (ClassInstrumenter) internalNextClass();
   }
 

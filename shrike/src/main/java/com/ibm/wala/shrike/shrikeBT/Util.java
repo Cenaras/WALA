@@ -431,11 +431,13 @@ public final class Util {
     }
   }
 
-  @Nullable public static Method findMethod(Class<?> c, String name) {
+  @Nullable
+  public static Method findMethod(Class<?> c, String name) {
     return findMethod(c, name, null);
   }
 
-  @Nullable public static Method findMethod(Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
+  @Nullable
+  public static Method findMethod(Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
     if (c == null) {
       throw new IllegalArgumentException("c is null");
     }
@@ -460,7 +462,8 @@ public final class Util {
    *
    * @throws IllegalArgumentException if name is null
    */
-  public static InvokeInstruction makeInvoke(Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
+  public static InvokeInstruction makeInvoke(
+      Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
     if (name == null) {
       throw new IllegalArgumentException("name is null");
     }

@@ -83,7 +83,8 @@ public final class ConstantPoolParser implements ClassConstants {
   // TODO: use JVM spec limit here?
   private static final int MAX_CP_ITEMS = Integer.MAX_VALUE / 4;
 
-  @Nullable private BootstrapMethodsReader getBootstrapReader() throws InvalidClassFileException {
+  @Nullable
+  private BootstrapMethodsReader getBootstrapReader() throws InvalidClassFileException {
     if (invokeDynamicBootstraps == null) {
       ClassReader thisClass = new ClassReader(bytes);
       AttrIterator attrs = new AttrIterator();

@@ -91,7 +91,8 @@ public final class LocalVariableTableWriter extends ClassWriter.Element {
    *     at that offset
    * @throws IllegalArgumentException if varMap == null
    */
-  @Nullable public static int[] makeRawTable(int[][] varMap, Compiler.Output output)
+  @Nullable
+  public static int[] makeRawTable(int[][] varMap, Compiler.Output output)
       throws IllegalArgumentException {
     if (varMap == null) {
       throw new IllegalArgumentException("varMap == null");

@@ -9,7 +9,6 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
-import javax.annotation.Nullable;
 
 public interface IGetInstruction extends IInstruction, IMemoryOperation {
 

@@ -91,7 +91,8 @@ public class LocalAllocator implements MethodData.Results {
     return l.allocateLocals(count);
   }
 
-  public static int allocate(MethodData info, @Nullable String type) throws IllegalArgumentException {
+  public static int allocate(MethodData info, @Nullable String type)
+      throws IllegalArgumentException {
     return allocate(info, type == null ? 2 : Util.getWordSize(type));
   }
 

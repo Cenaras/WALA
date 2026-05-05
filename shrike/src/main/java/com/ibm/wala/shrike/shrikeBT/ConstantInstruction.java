@@ -77,7 +77,8 @@ public abstract class ConstantInstruction extends Instruction {
       return true;
     }
 
-    @Nullable public String getTypeName() {
+    @Nullable
+    public String getTypeName() {
       return typeName;
     }
   }
@@ -86,7 +87,8 @@ public abstract class ConstantInstruction extends Instruction {
     super(opcode);
   }
 
-  @Nullable ConstantPoolReader getLazyConstantPool() {
+  @Nullable
+  ConstantPoolReader getLazyConstantPool() {
     return null;
   }
 
@@ -105,7 +107,8 @@ public abstract class ConstantInstruction extends Instruction {
       return preallocated;
     }
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public Object getValue() {
       return null;
     }
@@ -425,7 +428,8 @@ public abstract class ConstantInstruction extends Instruction {
       return new ConstString(OP_ldc_w, v);
     }
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public Object getValue() {
       return value;
     }
@@ -533,7 +537,8 @@ public abstract class ConstantInstruction extends Instruction {
       this.descriptor = descriptor;
     }
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public Object getValue() {
       return descriptor;
     }
@@ -582,7 +587,8 @@ public abstract class ConstantInstruction extends Instruction {
       this.value = value;
     }
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public Object getValue() {
       return value;
     }
@@ -640,7 +646,8 @@ public abstract class ConstantInstruction extends Instruction {
       return value;
     }
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public String getType() {
       return null;
     }
@@ -683,7 +690,8 @@ public abstract class ConstantInstruction extends Instruction {
   /**
    * @return the constant value pushed: an Integer, a Long, a Float, a Double, a String, or null
    */
-  @Nullable public abstract Object getValue();
+  @Nullable
+  public abstract Object getValue();
 
   /**
    * @return the type of the value pushed
@@ -745,7 +753,8 @@ public abstract class ConstantInstruction extends Instruction {
     return ConstClass.makeInternal(s);
   }
 
-  @Nullable public static ConstantInstruction make(ConstantPoolReader cp, int index) {
+  @Nullable
+  public static ConstantInstruction make(ConstantPoolReader cp, int index) {
     switch (cp.getConstantPoolItemType(index)) {
       case CONSTANT_Integer:
         return new LazyInt(OP_ldc_w, cp, index);

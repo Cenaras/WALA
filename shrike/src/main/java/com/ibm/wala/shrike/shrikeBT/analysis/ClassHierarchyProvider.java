@@ -24,18 +24,21 @@ public interface ClassHierarchyProvider {
    * @return the superclass of the given class, or null if the superclass is not known or cl is
    *     java.lang.Object
    */
-  @Nullable String getSuperClass(String cl);
+  @Nullable
+  String getSuperClass(String cl);
 
   /**
    * @return the superinterfaces of the given class, or null if they are not known
    */
-  @Nullable String[] getSuperInterfaces(String cl);
+  @Nullable
+  String[] getSuperInterfaces(String cl);
 
   /**
    * @return the complete set of direct subclasses or implementors of cl, or null if the complete
    *     set is not known
    */
-  @Nullable String[] getSubClasses(String cl);
+  @Nullable
+  String[] getSubClasses(String cl);
 
   /**
    * @return whether or not cl is an interface, or {@link AnalysisResult#MAYBE} if not known

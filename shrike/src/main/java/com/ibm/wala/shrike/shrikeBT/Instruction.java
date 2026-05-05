@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.shrikeBT;
+
 import javax.annotation.Nullable;
 
 /**
@@ -100,7 +101,8 @@ public abstract class Instruction implements Constants, Cloneable, IInstruction 
    *     poppedTypes is null, then we don't know the incoming stack types and the result of this
    *     method may be less accurate
    */
-  @Nullable @Override
+  @Nullable
+  @Override
   public String getPushedType(@Nullable String[] poppedTypesToCheck) {
     return null;
   }

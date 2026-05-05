@@ -38,9 +38,9 @@ import com.ibm.wala.shrike.shrikeBT.ReturnInstruction;
 import com.ibm.wala.shrike.shrikeBT.SwitchInstruction;
 import com.ibm.wala.shrike.shrikeBT.ThrowInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
+import com.uber.nullaway.annotations.Initializer;
 import java.util.BitSet;
 import java.util.List;
-import com.uber.nullaway.annotations.Initializer;
 import javax.annotation.Nullable;
 
 /**
@@ -79,7 +79,8 @@ public final class Verifier extends Analyzer {
 
     private String[] curLocals;
 
-    @Initializer @Override
+    @Initializer
+    @Override
     public void setState(
         int offset, @Nullable List<PathElement> path, String[] curStack, String[] curLocals) {
       curIndex = offset;
@@ -314,7 +315,8 @@ public final class Verifier extends Analyzer {
     super(info);
   }
 
-  public Verifier(MethodData info, int[] instToBC, @Nullable String[][] vars) throws NullPointerException {
+  public Verifier(MethodData info, int[] instToBC, @Nullable String[][] vars)
+      throws NullPointerException {
     super(info, instToBC, vars);
   }
 

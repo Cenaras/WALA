@@ -16,10 +16,10 @@ import com.ibm.wala.shrike.shrikeBT.analysis.ClassHierarchyProvider;
 import com.ibm.wala.shrike.shrikeBT.analysis.Verifier;
 import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
 import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser.ReferenceToken;
+import com.uber.nullaway.annotations.Initializer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
-import com.uber.nullaway.annotations.Initializer;
 import javax.annotation.Nullable;
 
 /**
@@ -1411,7 +1411,8 @@ public abstract class Compiler implements Constants {
     }
   }
 
-  @Nullable private HelperPatch makeHelperPatch(
+  @Nullable
+  private HelperPatch makeHelperPatch(
       int start, int len, int retVar, int unreadStack, int untouchedStack) {
     String retType = retVar >= 0 ? getAndCheckLocalType(start + len, retVar) : "V";
 
@@ -1526,7 +1527,8 @@ public abstract class Compiler implements Constants {
     return new HelperPatch(start, len, patch, patchHS);
   }
 
-  @Nullable private HelperPatch findBlock(int start, int len) {
+  @Nullable
+  private HelperPatch findBlock(int start, int len) {
     while (len > 100) {
       // make sure there is at most one entry
       int lastInvalid = start - 1;
@@ -1805,7 +1807,8 @@ public abstract class Compiler implements Constants {
     }
   }
 
-  @Initializer private void makeTypes() {
+  @Initializer
+  private void makeTypes() {
     Verifier v =
         new Verifier(
             isConstructor,
@@ -1881,7 +1884,8 @@ public abstract class Compiler implements Constants {
    * main method. These helpers represent code that could not be fit into the main method because of
    * JVM method size constraints.
    */
-  @Nullable public final Output[] getAuxiliaryMethods() {
+  @Nullable
+  public final Output[] getAuxiliaryMethods() {
     if (auxMethods == null) {
       return null;
     } else {
@@ -1951,14 +1955,16 @@ public abstract class Compiler implements Constants {
      * @return the name of the method; either "null", if this code takes the place of the original
      *     method, or some string representing the name of a helper method
      */
-    @Nullable public String getMethodName() {
+    @Nullable
+    public String getMethodName() {
       return name;
     }
 
     /**
      * @return the method signature in JVM format
      */
-    @Nullable public String getMethodSignature() {
+    @Nullable
+    public String getMethodSignature() {
       return signature;
     }
 

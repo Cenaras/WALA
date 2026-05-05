@@ -94,7 +94,8 @@ public class StackMapTableReader extends AttributeReader {
     }
   }
 
-  @Nullable public static List<StackMapFrame> readStackMap(CodeReader code)
+  @Nullable
+  public static List<StackMapFrame> readStackMap(CodeReader code)
       throws InvalidClassFileException, IllegalArgumentException {
     ClassReader.AttrIterator iter = new ClassReader.AttrIterator();
     code.initAttributeIterator(iter);

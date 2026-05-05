@@ -24,13 +24,13 @@ import com.ibm.wala.shrike.shrikeBT.NewInstruction;
 import com.ibm.wala.shrike.shrikeBT.StoreInstruction;
 import com.ibm.wala.shrike.shrikeBT.SwapInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
+import com.uber.nullaway.annotations.Initializer;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
-import com.uber.nullaway.annotations.Initializer;
 import javax.annotation.Nullable;
 
 /**
@@ -207,7 +207,8 @@ public class Analyzer {
     return type != null && (!type.startsWith("L") && !type.startsWith("["));
   }
 
-  @Nullable public final String findCommonSupertype(String t1, String t2) {
+  @Nullable
+  public final String findCommonSupertype(String t1, String t2) {
     if (String.valueOf(t1).equals(String.valueOf(t2))) {
       return t1;
     }
@@ -436,7 +437,8 @@ public class Analyzer {
      * @return a list of PathElements describing how the type that caused the error was propagated
      *     from its origin to the point of the error
      */
-    @Nullable public List<PathElement> getPath() {
+    @Nullable
+    public List<PathElement> getPath() {
       return path;
     }
 
@@ -533,7 +535,8 @@ public class Analyzer {
   }
 
   private boolean mergeStackTypes(
-      int i, String[] curStack, int curStackSize, @Nullable List<PathElement> path) throws FailureException {
+      int i, String[] curStack, int curStackSize, @Nullable List<PathElement> path)
+      throws FailureException {
     boolean changed = false;
 
     if (stacks[i] == null) {
@@ -586,7 +589,8 @@ public class Analyzer {
   }
 
   /** A PathElement describes a point where a value is moved from one location to another. */
-  private void computeTypes(int i, @Nullable TypeVisitor visitor, BitSet makeTypesAt, @Nullable List<PathElement> path)
+  private void computeTypes(
+      int i, @Nullable TypeVisitor visitor, BitSet makeTypesAt, @Nullable List<PathElement> path)
       throws FailureException {
     final String[] curStack = new String[maxStack];
     final String[] curLocals = new String[maxLocals];
@@ -795,7 +799,8 @@ public class Analyzer {
     }
   }
 
-  @Initializer protected final void initTypeInfo() throws FailureException {
+  @Initializer
+  protected final void initTypeInfo() throws FailureException {
     stacks = new String[instructions.length][];
     locals = new String[instructions.length][];
 

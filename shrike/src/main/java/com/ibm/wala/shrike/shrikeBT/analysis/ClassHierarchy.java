@@ -160,7 +160,8 @@ public final class ClassHierarchy {
    * @param t2 a type in JVM format
    * @return whether t1 is a subtype of t2 (YES, NO, MAYBE)
    */
-  public static AnalysisResult isSubtypeOf(@Nullable ClassHierarchyProvider hierarchy, String t1, String t2) {
+  public static AnalysisResult isSubtypeOf(
+      @Nullable ClassHierarchyProvider hierarchy, String t1, String t2) {
     if (t1 == null || t2 == null) {
       return NO;
     } else if (t1.equals(t2)) {
@@ -361,7 +362,9 @@ public final class ClassHierarchy {
    * @return the most specific common supertype of t1 and t2, or TYPE_unknown if it cannot be
    *     determined or cannot be represented as a Java type, or null if there is no common supertype
    */
-  @Nullable public static String findCommonSupertype(@Nullable ClassHierarchyProvider hierarchy, String t1, String t2) {
+  @Nullable
+  public static String findCommonSupertype(
+      @Nullable ClassHierarchyProvider hierarchy, String t1, String t2) {
     if (t1 == null || t2 == null) {
       return null;
     } else if (t1.equals(t2)) {

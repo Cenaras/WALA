@@ -10,11 +10,11 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import com.uber.nullaway.annotations.Initializer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import org.jspecify.annotations.Nullable;
-import com.uber.nullaway.annotations.Initializer;
 
 /**
  * The MethodEditor is the core of the ShrikeBT code rewriting mechanism. To rewrite code, construct
@@ -314,7 +314,8 @@ public final class MethodEditor {
   }
 
   /** This must be called before inserting any patches. */
-  @Initializer public void beginPass() {
+  @Initializer
+  public void beginPass() {
     verifyState(BEFORE_PASS);
     state = DURING_PASS;
 
@@ -489,7 +490,8 @@ public final class MethodEditor {
    * @return the MethodData used to create this editor, or null if no MethodData is linked to this
    *     editor
    */
-  @Nullable public MethodData getData() {
+  @Nullable
+  public MethodData getData() {
     return methodInfo;
   }
 

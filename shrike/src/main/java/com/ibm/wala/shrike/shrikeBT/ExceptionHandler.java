@@ -46,7 +46,8 @@ public final class ExceptionHandler {
    * @param catchClass the type of exception that should be caught (in JVM format), or null if all
    *     exceptions should be caught (as with 'finally')
    */
-  public ExceptionHandler(int handler, @Nullable String catchClass, @Nullable Object catchClassLoader) {
+  public ExceptionHandler(
+      int handler, @Nullable String catchClass, @Nullable Object catchClassLoader) {
     this.handler = handler;
     this.catchClass = catchClass;
     this.catchClassLoader = catchClassLoader;
@@ -63,14 +64,16 @@ public final class ExceptionHandler {
     return handler;
   }
 
-  @Nullable public Object getCatchClassLoader() {
+  @Nullable
+  public Object getCatchClassLoader() {
     return catchClassLoader;
   }
 
   /**
    * @return the type of exceptions to be caught, or null if all exceptions should be caught
    */
-  @Nullable public String getCatchClass() {
+  @Nullable
+  public String getCatchClass() {
     return catchClass;
   }
 

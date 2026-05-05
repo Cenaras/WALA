@@ -230,7 +230,8 @@ public final class MethodData {
    *
    * @return the annotation or null if there isn't one
    */
-  @Nullable public Results getInfo(Object key) {
+  @Nullable
+  public Results getInfo(Object key) {
     return map.get(key);
   }
 

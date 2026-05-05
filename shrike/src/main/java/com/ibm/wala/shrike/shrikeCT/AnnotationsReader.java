@@ -364,7 +364,8 @@ public class AnnotationsReader extends AttributeReader {
     return false;
   }
 
-  @Nullable public static AnnotationsReader getReaderForAnnotation(
+  @Nullable
+  public static AnnotationsReader getReaderForAnnotation(
       AnnotationType type, ClassReader.AttrIterator iter) {
     // search for the desired attribute
     final String attrName = type.toString();

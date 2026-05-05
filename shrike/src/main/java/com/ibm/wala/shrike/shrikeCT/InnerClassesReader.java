@@ -51,7 +51,8 @@ public final class InnerClassesReader extends AttributeReader {
    * return the name of the outer class recorded as the enclosing class for a class named s. return
    * null if not found.
    */
-  @Nullable public String getOuterClass(String s) throws InvalidClassFileException {
+  @Nullable
+  public String getOuterClass(String s) throws InvalidClassFileException {
     String[] inner = getInnerClasses();
     for (int i = 0; i < inner.length; i++) {
       if (inner[i].equals(s)) {

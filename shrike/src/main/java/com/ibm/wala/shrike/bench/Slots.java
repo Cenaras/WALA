@@ -9,6 +9,7 @@
  *     IBM Corporation - initial API and implementation
  */
 package com.ibm.wala.shrike.bench;
+
 import javax.annotation.Nullable;
 
 /**

@@ -16,6 +16,7 @@
  */
 
 package com.ibm.wala.shrike.sourcepos;
+
 import javax.annotation.Nullable;
 
 /**

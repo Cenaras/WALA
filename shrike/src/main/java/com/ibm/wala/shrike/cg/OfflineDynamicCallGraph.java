@@ -45,8 +45,8 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Map;
-import org.jspecify.annotations.NonNull;
 import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Class files are taken as input arguments (or if there are none, from standard input). The methods
@@ -171,7 +171,8 @@ public class OfflineDynamicCallGraph {
     instrumenter.close();
   }
 
-  @Nullable static ClassWriter doClass(final ClassInstrumenter ci, Writer w)
+  @Nullable
+  static ClassWriter doClass(final ClassInstrumenter ci, Writer w)
       throws InvalidClassFileException, IOException, FailureException {
     final String className = ci.getReader().getName();
     if (filter != null && filter.test(className)) {
