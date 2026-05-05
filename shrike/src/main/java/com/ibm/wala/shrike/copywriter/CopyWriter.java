@@ -368,6 +368,9 @@ public class CopyWriter {
       w.addClassAttribute(transformAttribute(cr, 0, w, iter));
     }
 
+    if (instrumenter == null) {
+      throw new IllegalStateException("instrumenter is null");
+    }
     instrumenter.outputModifiedClass(ci, w);
   }
 }
