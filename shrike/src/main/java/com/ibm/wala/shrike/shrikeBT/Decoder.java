@@ -12,6 +12,7 @@ package com.ibm.wala.shrike.shrikeBT;
 
 import com.ibm.wala.shrike.shrikeBT.IBinaryOpInstruction.Operator;
 import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.annotation.Nullable;
@@ -165,7 +166,7 @@ public abstract class Decoder implements Constants {
 
   private byte[] decodedSize;
 
-  private ArrayList<Instruction> decoded;
+  @Nullable private ArrayList<Instruction> decoded;
 
   private int[] belongsToSub;
 
@@ -316,7 +317,6 @@ public abstract class Decoder implements Constants {
 
             if (decodedOffset[handlerAddr] < 0) {
               byte[] stackWords = new byte[code.length * 2];
-              // the bottom element on the stack must be a return address.
               stackWords[0] = 1;
               decodeAt(handlerAddr, 1, stackWords);
             }
@@ -328,27 +328,26 @@ public abstract class Decoder implements Constants {
           }
         }
 
-        // If there's a JSR here, see if it ever returns. If it does not
-        // then this instruction does not fall through and so we should
-        // stop searching.
         if (JSRs[addr] != 0) {
           if (!doesSubroutineReturn(JSRs[addr])) {
             return 0;
           }
         } else {
-          for (int j = 0; j < size; j++) {
-            instr = decoded.get(offset + j);
-            if (instr instanceof StoreInstruction
-                && ((StoreInstruction) instr).getVarIndex() == v) {
-              return 0;
-            }
+          if (decoded != null) {
+            for (int j = 0; j < size; j++) {
+              instr = Nullability.castToNonnull(decoded).get(offset + j);
+              if (instr instanceof StoreInstruction
+                  && ((StoreInstruction) instr).getVarIndex() == v) {
+                return 0;
+              }
 
-            int[] targets = instr.getBranchTargets();
-            for (int target : targets) {
-              if (target >= 0) {
-                int r = findReturnToVar(v, target, visited);
-                if (r != 0) {
-                  return r;
+              int[] targets = instr.getBranchTargets();
+              for (int target : targets) {
+                if (target >= 0) {
+                  int r = findReturnToVar(v, target, visited);
+                  if (r != 0) {
+                    return r;
+                  }
                 }
               }
             }
@@ -368,11 +367,11 @@ public abstract class Decoder implements Constants {
 
   /** Locate an instruction that returns from this subroutine; return 0 if one cannot be found. */
   private int findReturn(int subAddr) throws InvalidBytecodeException {
-    if (decodedSize[subAddr] < 1) {
+    if (decoded == null || decodedSize[subAddr] < 1) {
       throw new InvalidBytecodeException(
           "Subroutine at " + subAddr + " does not start with an astore or pop instruction");
     }
-    Instruction instr = decoded.get(decodedOffset[subAddr]);
+    Instruction instr = Nullability.castToNonnull(decoded).get(decodedOffset[subAddr]);
 
     if (instr instanceof PopInstruction) {
       // this subroutine can't return
@@ -436,7 +435,7 @@ public abstract class Decoder implements Constants {
       }
 
       Instruction instr = null;
-      if (size > 0 && JSRs[addr] == 0) {
+      if (size > 0 && JSRs[addr] == 0 && decoded != null) {
         int offset = decodedOffset[addr];
         instr = decoded.get(offset + size - 1);
         int[] targets = instr.getBranchTargets();
@@ -485,7 +484,9 @@ public abstract class Decoder implements Constants {
 
     Instruction i = simpleInstructions[opcode];
     if (i != null) {
-      decoded.add(i);
+      if (decoded != null) {
+        Nullability.castToNonnull(decoded).add(i);
+      }
       return index + 1;
     }
 
@@ -562,9 +563,12 @@ public abstract class Decoder implements Constants {
             int v = wide ? decodeUShort(index) : (code[index] & 0xFF);
             int c = wide ? decodeShort(index + 2) : code[index + 1];
 
-            decoded.add(LoadInstruction.make(TYPE_int, v));
-            decoded.add(ConstantInstruction.make(c));
-            decoded.add(BinaryOpInstruction.make(TYPE_int, Operator.ADD));
+            if (decoded != null) {
+              Nullability.castToNonnull(decoded).add(LoadInstruction.make(TYPE_int, v));
+              Nullability.castToNonnull(decoded).add(ConstantInstruction.make(c));
+              Nullability.castToNonnull(decoded)
+                  .add(BinaryOpInstruction.make(TYPE_int, Operator.ADD));
+            }
             i = StoreInstruction.make(TYPE_int, v);
             index += wide ? 4 : 2;
             break;
@@ -575,7 +579,9 @@ public abstract class Decoder implements Constants {
         case OP_ifle:
         case OP_ifgt:
         case OP_ifge:
-          decoded.add(makeZero);
+          if (decoded != null) {
+            Nullability.castToNonnull(decoded).add(makeZero);
+          }
           i =
               ConditionalBranchInstruction.make(
                   TYPE_int,
@@ -739,7 +745,9 @@ public abstract class Decoder implements Constants {
           break;
         case OP_ifnull:
         case OP_ifnonnull:
-          decoded.add(ConstantInstruction.make(TYPE_Object, null));
+          if (decoded != null) {
+            Nullability.castToNonnull(decoded).add(ConstantInstruction.make(TYPE_Object, null));
+          }
           i =
               ConditionalBranchInstruction.make(
                   TYPE_Object,
@@ -759,7 +767,9 @@ public abstract class Decoder implements Constants {
     }
 
     if (i != null) {
-      decoded.add(i);
+      if (decoded != null) {
+        Nullability.castToNonnull(decoded).add(i);
+      }
     }
 
     return index;
@@ -805,7 +815,7 @@ public abstract class Decoder implements Constants {
     }
 
     while (decodedOffset[index] < 0) {
-      int s = decoded.size();
+      int s = Nullability.castToNonnull(decoded).size();
 
       decodedOffset[index] = s;
 
@@ -813,7 +823,7 @@ public abstract class Decoder implements Constants {
 
       try {
         newIndex = decodeBytecodeInstruction(index, stackLen, stackWords);
-        int instrCount = decoded.size() - s;
+        int instrCount = decoded != null ? decoded.size() - s : 0;
 
         decodedSize[index] = (byte) instrCount;
 
@@ -824,10 +834,12 @@ public abstract class Decoder implements Constants {
 
         if (instrCount > 0) {
           for (int i = s; i < s + instrCount; i++) {
-            stackLen = applyInstructionToStack(decoded.get(i), stackLen, stackWords);
+            stackLen =
+                applyInstructionToStack(
+                    Nullability.castToNonnull(decoded).get(i), stackLen, stackWords);
           }
 
-          Instruction instr = decoded.get(s + instrCount - 1);
+          Instruction instr = Nullability.castToNonnull(decoded).get(s + instrCount - 1);
           int[] targets = instr.getBranchTargets();
 
           for (int t : targets) {
@@ -851,7 +863,7 @@ public abstract class Decoder implements Constants {
             jIndex++;
             int offset = opcode == OP_jsr_w ? decodeInt(jIndex) : decodeShort(jIndex);
 
-            decoded.add(GotoInstruction.make(0));
+            Nullability.castToNonnull(decoded).add(GotoInstruction.make(0));
             decodedSize[index] = 1;
 
             decodeSubroutine(index, newIndex, index + offset, stackLen, stackWords);
