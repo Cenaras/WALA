@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /**
  * @author sfink
  *     <p>Basic functionality any invoke instruction should provide
@@ -23,6 +25,7 @@ public interface IInvokeInstruction extends IInstruction {
 
   String getMethodSignature();
 
+  @Nullable
   String getMethodName();
 
   String getClassType();

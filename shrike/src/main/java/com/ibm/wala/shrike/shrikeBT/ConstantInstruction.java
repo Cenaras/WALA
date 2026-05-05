@@ -746,7 +746,7 @@ public abstract class ConstantInstruction extends Instruction {
     return ConstDouble.makeInternal(d);
   }
 
-  public static ConstantInstruction makeString(String s) {
+  public static ConstantInstruction makeString(@Nullable String s) {
     return s == null ? ConstNull.makeInternal() : ConstString.makeInternal(s);
   }
 

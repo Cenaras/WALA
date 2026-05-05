@@ -97,6 +97,7 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
     return methodType;
   }
 
+  @Nullable
   @Override
   public String getMethodName() {
     return methodName;

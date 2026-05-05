@@ -38,6 +38,7 @@ import com.ibm.wala.util.collections.HashMapFactory;
 import com.ibm.wala.util.collections.Pair;
 import com.ibm.wala.util.config.PatternsFilter;
 import com.ibm.wala.util.config.StringFilter;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
@@ -280,7 +281,8 @@ public class OfflineDynamicCallGraph {
                 new AddTracingToInvokes() {
                   @Override
                   public void visitInvoke(final IInvokeInstruction inv) {
-                    if ((!extractConstructors && inv.getMethodName().equals("<init>"))
+                    if ((!extractConstructors
+                            && Nullability.castToNonnull(inv.getMethodName()).equals("<init>"))
                         || (r.getAccessFlags() & Constants.ACC_INTERFACE) != 0
                         || (!extractDynamicCalls && inv instanceof InvokeDynamicInstruction)) {
                       super.visitInvoke(inv);
@@ -289,6 +291,8 @@ public class OfflineDynamicCallGraph {
                           new MethodEditor.Patch() {
                             @Override
                             public void emitTo(final Output w) {
+                              final String methodName =
+                                  Nullability.castToNonnull(inv.getMethodName());
                               final String methodSignature =
                                   inv.getInvocationCode().hasImplicitThis()
                                           && !(inv instanceof InvokeDynamicInstruction)
@@ -302,8 +306,7 @@ public class OfflineDynamicCallGraph {
                               } else {
                                 key =
                                     Pair.make(
-                                        inv.getClassType(),
-                                        Pair.make(inv.getMethodName(), methodSignature));
+                                        inv.getClassType(), Pair.make(methodName, methodSignature));
                               }
 
                               if (!methods.containsKey(key)) {
@@ -346,7 +349,7 @@ public class OfflineDynamicCallGraph {
                                               new InvokeDynamicInstruction(
                                                   ((InvokeDynamicInstruction) inv).getOpcode(),
                                                   ((InvokeDynamicInstruction) inv).getBootstrap(),
-                                                  inv.getMethodName(),
+                                                  methodName,
                                                   inv.getMethodSignature());
                                           w.emit(inst);
                                         } else {
@@ -354,7 +357,7 @@ public class OfflineDynamicCallGraph {
                                               InvokeInstruction.make(
                                                   inv.getMethodSignature(),
                                                   inv.getClassType(),
-                                                  inv.getMethodName(),
+                                                  Nullability.castToNonnull(inv.getMethodName()),
                                                   mode);
                                           w.emit(inst);
                                         }

@@ -25,6 +25,7 @@ import com.ibm.wala.shrike.shrikeBT.StoreInstruction;
 import com.ibm.wala.shrike.shrikeBT.SwapInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
 import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
@@ -612,7 +613,7 @@ public class Analyzer {
             @Override
             public void visitInvoke(IInvokeInstruction instruction) {
               if (instruction.getInvocationCode() == Dispatch.SPECIAL) {
-                if (instruction.getMethodName().equals("<init>")) {
+                if (Nullability.castToNonnull(instruction.getMethodName()).equals("<init>")) {
                   int sz =
                       Util.getParamsTypes(
                               instruction.getClassType(), instruction.getMethodSignature())
