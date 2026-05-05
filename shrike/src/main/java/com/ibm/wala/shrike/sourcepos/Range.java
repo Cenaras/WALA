@@ -76,7 +76,7 @@ public class Range {
    * @param r the range to test with
    * @return {@code true} if this range is within the given range
    */
-  boolean isWithin(Range r) {
+  boolean isWithin(@Nullable Range r) {
     return (r != null) && !start.isBefore(r.start) && !r.end.isBefore(end);
   }
 

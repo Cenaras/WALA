@@ -18,6 +18,7 @@
 package com.ibm.wala.shrike.sourcepos;
 
 import com.ibm.wala.shrike.sourcepos.InvalidRangeException.Cause;
+import javax.annotation.Nullable;
 
 /**
  * This class represents an entry in the CharacterRangeTable.
@@ -53,7 +54,7 @@ public final class CRTData {
   private final int pc_end_index;
 
   /** positions in the source file */
-  private final Range source_positions;
+  @Nullable private final Range source_positions;
 
   /**
    * flags
@@ -185,7 +186,11 @@ public final class CRTData {
     return d != null
         && pc_start_index >= d.pc_start_index
         && pc_end_index <= d.pc_end_index
-        && (source_positions.isWithin(d.source_positions) || hasNoPosition() || d.hasNoPosition());
+        && (source_positions == null
+            || d.source_positions == null
+            || source_positions.isWithin(d.source_positions)
+            || hasNoPosition()
+            || d.hasNoPosition());
   }
 
   /**
@@ -194,7 +199,7 @@ public final class CRTData {
    * @return {@code true} if this data has no source position.
    */
   private boolean hasNoPosition() {
-    return source_positions.isUndefined();
+    return source_positions == null || source_positions.isUndefined();
   }
 
   /**
@@ -203,6 +208,7 @@ public final class CRTData {
    * @return The returned array consists of four positions: the start line number, the start column
    *     number, the end line number, the end column number
    */
+  @Nullable
   public Range getSourceInfo() {
     return source_positions;
   }
@@ -214,6 +220,6 @@ public final class CRTData {
         + '-'
         + pc_end_index
         + ") => "
-        + source_positions.toString();
+        + (source_positions == null ? "null" : source_positions.toString());
   }
 }
