@@ -225,7 +225,9 @@ public class Mangler {
 
     if (ci.isChanged()) {
       ClassWriter cw = ci.emitClass();
-      instrumenter.outputModifiedClass(ci, cw);
+      if (instrumenter != null) {
+        instrumenter.outputModifiedClass(ci, cw);
+      }
     }
   }
 }
