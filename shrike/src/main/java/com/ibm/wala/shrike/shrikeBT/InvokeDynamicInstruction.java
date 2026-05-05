@@ -126,7 +126,11 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
     private final int index;
 
     Lazy(short opcode, ConstantPoolReader cp, int index) {
-      super(opcode, null, null, null);
+      super(
+          opcode,
+          Nullability.castToNonnull(null),
+          Nullability.castToNonnull(null),
+          Nullability.castToNonnull(null));
       this.index = index;
       this.cp = cp;
     }
