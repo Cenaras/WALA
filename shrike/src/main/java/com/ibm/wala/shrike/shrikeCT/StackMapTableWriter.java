@@ -21,6 +21,7 @@ import com.ibm.wala.shrike.shrikeCT.StackMapConstants.StackMapFrame;
 import com.ibm.wala.shrike.shrikeCT.StackMapConstants.StackMapType;
 import com.ibm.wala.shrike.shrikeCT.StackMapConstants.UninitializedType;
 import com.ibm.wala.util.collections.HashMapFactory;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -227,7 +228,8 @@ public class StackMapTableWriter extends Element {
     int[] instructionToBytecode = output.getInstructionOffsets();
     IInstruction[] insts = method.getInstructions();
 
-    Verifier typeChecker = new Verifier(method, instructionToBytecode, vars);
+    Verifier typeChecker =
+        new Verifier(method, Nullability.castToNonnull(instructionToBytecode), vars);
     if (cha != null) {
       typeChecker.setClassHierarchy(cha);
     }
@@ -244,7 +246,7 @@ public class StackMapTableWriter extends Element {
         }
 
         // offset delta
-        int position = instructionToBytecode[i];
+        int position = Nullability.castToNonnull(instructionToBytecode)[i];
         assert position - offset > 0 || offset == 0;
         int frameOffset = offset == 0 ? position : position - offset - 1;
         offset = position;

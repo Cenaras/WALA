@@ -1423,6 +1423,7 @@ public abstract class Compiler implements Constants {
       return code;
     }
 
+    @Nullable
     public int[] getInstructionOffsets() {
       return instructionsToOffsets;
     }

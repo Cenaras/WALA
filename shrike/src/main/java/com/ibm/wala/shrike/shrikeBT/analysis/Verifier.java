@@ -39,6 +39,7 @@ import com.ibm.wala.shrike.shrikeBT.SwitchInstruction;
 import com.ibm.wala.shrike.shrikeBT.ThrowInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
 import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.BitSet;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -315,9 +316,9 @@ public final class Verifier extends Analyzer {
     super(info);
   }
 
-  public Verifier(MethodData info, int[] instToBC, @Nullable String[][] vars)
+  public Verifier(MethodData info, @Nullable int[] instToBC, @Nullable String[][] vars)
       throws NullPointerException {
-    super(info, instToBC, vars);
+    super(info, Nullability.castToNonnull(instToBC), vars);
   }
 
   /**
