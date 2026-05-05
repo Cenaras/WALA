@@ -696,6 +696,7 @@ public abstract class ConstantInstruction extends Instruction {
   /**
    * @return the type of the value pushed
    */
+  @Nullable
   public abstract String getType();
 
   public static ConstantInstruction make(String type, @Nullable Object constant)
