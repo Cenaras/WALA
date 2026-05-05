@@ -38,6 +38,7 @@ import com.ibm.wala.util.collections.HashMapFactory;
 import com.ibm.wala.util.collections.Pair;
 import com.ibm.wala.util.config.PatternsFilter;
 import com.ibm.wala.util.config.StringFilter;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
@@ -45,6 +46,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Map;
+import javax.annotation.Nullable;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -111,7 +113,7 @@ public class OfflineDynamicCallGraph {
 
   private static Class<?> runtime = Runtime.class;
 
-  private static StringFilter filter;
+  @Nullable private static StringFilter filter;
 
   private static final ClassHierarchyStore cha = new ClassHierarchyStore();
 
@@ -170,6 +172,7 @@ public class OfflineDynamicCallGraph {
     instrumenter.close();
   }
 
+  @Nullable
   static ClassWriter doClass(final ClassInstrumenter ci, Writer w)
       throws InvalidClassFileException, IOException, FailureException {
     final String className = ci.getReader().getName();
@@ -217,7 +220,8 @@ public class OfflineDynamicCallGraph {
         me.beginPass();
 
         final String theClass = r.getName();
-        final String theMethod = r.getMethodName(m).concat(r.getMethodType(m));
+        final String theMethod =
+            Nullability.castToNonnull(r.getMethodName(m)).concat(r.getMethodType(m));
         final boolean isConstructor = theMethod.contains("<init>");
         final boolean nonStatic = !java.lang.reflect.Modifier.isStatic(r.getMethodAccessFlags(m));
 
@@ -278,7 +282,8 @@ public class OfflineDynamicCallGraph {
                 new AddTracingToInvokes() {
                   @Override
                   public void visitInvoke(final IInvokeInstruction inv) {
-                    if ((!extractConstructors && inv.getMethodName().equals("<init>"))
+                    if ((!extractConstructors
+                            && Nullability.castToNonnull(inv.getMethodName()).equals("<init>"))
                         || (r.getAccessFlags() & Constants.ACC_INTERFACE) != 0
                         || (!extractDynamicCalls && inv instanceof InvokeDynamicInstruction)) {
                       super.visitInvoke(inv);
@@ -287,31 +292,37 @@ public class OfflineDynamicCallGraph {
                           new MethodEditor.Patch() {
                             @Override
                             public void emitTo(final Output w) {
+                              final String methodName =
+                                  Nullability.castToNonnull(inv.getMethodName());
                               final String methodSignature =
                                   inv.getInvocationCode().hasImplicitThis()
                                           && !(inv instanceof InvokeDynamicInstruction)
                                       ? '('
-                                          + inv.getClassType()
-                                          + inv.getMethodSignature().substring(1)
-                                      : inv.getMethodSignature();
+                                          + Nullability.castToNonnull(inv.getClassType())
+                                          + Nullability.castToNonnull(inv.getMethodSignature())
+                                              .substring(1)
+                                      : Nullability.castToNonnull(inv.getMethodSignature());
                               Object key;
                               if (inv instanceof InvokeDynamicInstruction) {
                                 key = inv;
                               } else {
                                 key =
                                     Pair.make(
-                                        inv.getClassType(),
-                                        Pair.make(inv.getMethodName(), methodSignature));
+                                        Nullability.castToNonnull(inv.getClassType()),
+                                        Pair.make(
+                                            methodName,
+                                            Nullability.castToNonnull(methodSignature)));
                               }
 
                               if (!methods.containsKey(key)) {
                                 MethodData trampoline =
                                     ci.createEmptyMethodData(
                                         "$shrike$trampoline$" + methods.size(),
-                                        methodSignature,
+                                        Nullability.castToNonnull(methodSignature),
                                         Constants.ACC_STATIC | Constants.ACC_PRIVATE);
                                 methods.put(key, trampoline);
-                                MethodEditor me = new MethodEditor(trampoline);
+                                MethodEditor me =
+                                    new MethodEditor(Nullability.castToNonnull(trampoline));
                                 me.beginPass();
                                 me.insertAtStart(
                                     new MethodEditor.Patch() {
@@ -328,7 +339,9 @@ public class OfflineDynamicCallGraph {
 
                                       @Override
                                       public void emitTo(MethodEditor.Output w) {
-                                        String[] types = Util.getParamsTypes(null, methodSignature);
+                                        String[] types =
+                                            Util.getParamsTypes(
+                                                null, Nullability.castToNonnull(methodSignature));
                                         for (int i = 0, local = 0; i < types.length; i++) {
                                           String type = hackType(types[i]);
                                           w.emit(LoadInstruction.make(type, local));
@@ -344,15 +357,16 @@ public class OfflineDynamicCallGraph {
                                               new InvokeDynamicInstruction(
                                                   ((InvokeDynamicInstruction) inv).getOpcode(),
                                                   ((InvokeDynamicInstruction) inv).getBootstrap(),
-                                                  inv.getMethodName(),
+                                                  methodName,
                                                   inv.getMethodSignature());
                                           w.emit(inst);
                                         } else {
                                           InvokeInstruction inst =
                                               InvokeInstruction.make(
-                                                  inv.getMethodSignature(),
-                                                  inv.getClassType(),
-                                                  inv.getMethodName(),
+                                                  Nullability.castToNonnull(
+                                                      inv.getMethodSignature()),
+                                                  Nullability.castToNonnull(inv.getClassType()),
+                                                  Nullability.castToNonnull(inv.getMethodName()),
                                                   mode);
                                           w.emit(inst);
                                         }
@@ -369,7 +383,7 @@ public class OfflineDynamicCallGraph {
                                 me.endPass();
 
                                 if (verify) {
-                                  Verifier v = new Verifier(trampoline);
+                                  Verifier v = new Verifier(Nullability.castToNonnull(trampoline));
                                   // v.setClassHierarchy(cha);
                                   try {
                                     v.verify();
@@ -382,9 +396,9 @@ public class OfflineDynamicCallGraph {
                               MethodData mt = methods.get(key);
                               w.emit(
                                   InvokeInstruction.make(
-                                      mt.getSignature(),
-                                      mt.getClassType(),
-                                      mt.getName(),
+                                      Nullability.castToNonnull(mt).getSignature(),
+                                      Nullability.castToNonnull(mt).getClassType(),
+                                      Nullability.castToNonnull(mt).getName(),
                                       Dispatch.STATIC));
                             }
                           });

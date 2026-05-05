@@ -22,6 +22,7 @@ import com.ibm.wala.shrike.shrikeCT.ClassWriter;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.Writer;
+import javax.annotation.Nullable;
 
 /**
  * This is a demo class.
@@ -39,7 +40,7 @@ import java.io.Writer;
  * @author Rob O' Callahan
  */
 public class AddBytecodeDebug {
-  private static OfflineInstrumenter instrumenter;
+  @Nullable private static OfflineInstrumenter instrumenter;
 
   public static void main(String[] args) throws Exception {
     for (int i = 0; i < 1; i++) {
@@ -97,7 +98,9 @@ public class AddBytecodeDebug {
 
     if (ci.isChanged()) {
       ClassWriter cw = ci.emitClass();
-      instrumenter.outputModifiedClass(ci, cw);
+      if (instrumenter != null) {
+        instrumenter.outputModifiedClass(ci, cw);
+      }
     }
   }
 }

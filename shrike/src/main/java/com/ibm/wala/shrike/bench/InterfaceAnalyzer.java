@@ -15,6 +15,7 @@ import com.ibm.wala.shrike.shrikeBT.Util;
 import com.ibm.wala.shrike.shrikeBT.shrikeCT.ClassInstrumenter;
 import com.ibm.wala.shrike.shrikeBT.shrikeCT.OfflineInstrumenter;
 import com.ibm.wala.shrike.shrikeCT.ClassReader;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.BufferedWriter;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
@@ -79,13 +80,13 @@ public class InterfaceAnalyzer {
       String cType = Util.makeType(reader.getName());
       for (int m = 0; m < reader.getMethodCount(); m++) {
         String sig = reader.getMethodType(m);
-        String[] params = Util.getParamsTypes(null, sig);
+        String[] params = Util.getParamsTypes(null, Nullability.castToNonnull(sig));
         int flags = reader.getMethodAccessFlags(m);
         int mUID = methodUID++;
         for (String param : params) {
           doType(flags, param, cType, mUID);
         }
-        doType(flags, Util.getReturnType(sig), cType, mUID);
+        doType(flags, Util.getReturnType(Nullability.castToNonnull(sig)), cType, mUID);
       }
     }
   }

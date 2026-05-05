@@ -16,6 +16,7 @@ import com.ibm.wala.shrike.shrikeCT.ClassReader;
 import com.ibm.wala.shrike.shrikeCT.ClassWriter;
 import com.ibm.wala.shrike.shrikeCT.ConstantValueWriter;
 import com.ibm.wala.shrike.shrikeCT.InvalidClassFileException;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.DataOutputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -47,7 +48,7 @@ public class AddSerialVersion {
     }
     int numFields = r.getFieldCount();
     for (int i = 0; i < numFields; i++) {
-      if (r.getFieldName(i).equals("serialVersionUID")) {
+      if ("serialVersionUID".equals(r.getFieldName(i))) {
         return; // already has a serialVersionUID
       }
     }
@@ -141,7 +142,8 @@ public class AddSerialVersion {
         for (int m = 0; m < methodSigs.length; m++) {
           String name = r.getMethodName(m);
           int flags = r.getMethodAccessFlags(m);
-          if (name.equals("<clinit>") || (flags & ClassConstants.ACC_PRIVATE) == 0) {
+          if (Nullability.castToNonnull(name).equals("<clinit>")
+              || (flags & ClassConstants.ACC_PRIVATE) == 0) {
             methods[methodCount] = m;
             methodSigs[m] = name + r.getMethodType(m);
             switch (name) {

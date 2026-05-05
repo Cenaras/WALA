@@ -10,6 +10,9 @@
  */
 package com.ibm.wala.shrike.shrikeCT;
 
+import com.uber.nullaway.annotations.Initializer;
+import javax.annotation.Nullable;
+
 /**
  * This is the core class for reading class file data.
  *
@@ -195,6 +198,7 @@ public final class ClassReader implements ClassConstants {
     return getUShort(classInfoOffset + 2);
   }
 
+  @Nullable
   String getClassFromAddress(int addr) throws InvalidClassFileException {
     int c = getUShort(addr);
     if (c == 0) {
@@ -231,6 +235,7 @@ public final class ClassReader implements ClassConstants {
    * @return the superclass name in JVM format (e.g., java/lang/Object), or null if this class is
    *     java.lang.Object
    */
+  @Nullable
   public String getSuperName() throws InvalidClassFileException {
     return getClassFromAddress(classInfoOffset + 4);
   }
@@ -365,6 +370,7 @@ public final class ClassReader implements ClassConstants {
     return getUShort(fieldOffsets[f]);
   }
 
+  @Nullable
   String getUtf8FromAddress(int addr) throws InvalidClassFileException {
     int s = getUShort(addr);
     if (s == 0) {
@@ -381,6 +387,7 @@ public final class ClassReader implements ClassConstants {
   /**
    * @return the name of the f'th field
    */
+  @Nullable
   public String getFieldName(int f) throws InvalidClassFileException {
     verifyFieldIndex(f);
     return getUtf8FromAddress(fieldOffsets[f] + 2);
@@ -389,6 +396,7 @@ public final class ClassReader implements ClassConstants {
   /**
    * @return the type of the f'th field, in JVM format (e.g., I, Z, java/lang/Object)
    */
+  @Nullable
   public String getFieldType(int f) throws InvalidClassFileException {
     verifyFieldIndex(f);
     return getUtf8FromAddress(fieldOffsets[f] + 4);
@@ -432,6 +440,7 @@ public final class ClassReader implements ClassConstants {
    * </pre>
    */
   public static final class AttrIterator {
+    @SuppressWarnings("NullAway.Init")
     ClassReader cr;
 
     int offset;
@@ -446,6 +455,7 @@ public final class ClassReader implements ClassConstants {
       }
     }
 
+    @Initializer
     void init(ClassReader cr, int offset) {
       this.cr = cr;
       this.offset = offset + 2;
@@ -628,6 +638,7 @@ public final class ClassReader implements ClassConstants {
   /**
    * @return the name of method m
    */
+  @Nullable
   public String getMethodName(int m) throws InvalidClassFileException {
     verifyMethodIndex(m);
     return getUtf8FromAddress(methodOffsets[m] + 2);
@@ -636,6 +647,7 @@ public final class ClassReader implements ClassConstants {
   /**
    * @return the method descriptor of method m in JVM format (e.g., (ILjava/lang/Object;)V )
    */
+  @Nullable
   public String getMethodType(int m) throws InvalidClassFileException {
     verifyMethodIndex(m);
     return getUtf8FromAddress(methodOffsets[m] + 4);

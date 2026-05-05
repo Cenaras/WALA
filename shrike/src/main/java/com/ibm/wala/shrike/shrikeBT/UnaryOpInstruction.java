@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeBT;
 
 import java.util.Arrays;
+import javax.annotation.Nullable;
 
 /** This class represents unary operators where the result is the same type as the operand. */
 public final class UnaryOpInstruction extends Instruction implements IUnaryOpInstruction {
@@ -60,7 +61,7 @@ public final class UnaryOpInstruction extends Instruction implements IUnaryOpIns
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return getType();
   }
 

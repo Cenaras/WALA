@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /**
  * Instructions are immutable objects. It is always legal to take a reference to an instruction and
  * use it in any other context. You never need to copy instructions. It is often a good idea to keep
@@ -99,8 +101,9 @@ public abstract class Instruction implements Constants, Cloneable, IInstruction 
    *     poppedTypes is null, then we don't know the incoming stack types and the result of this
    *     method may be less accurate
    */
+  @Nullable
   @Override
-  public String getPushedType(String[] poppedTypesToCheck) {
+  public String getPushedType(@Nullable String[] poppedTypesToCheck) {
     return null;
   }
 

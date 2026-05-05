@@ -14,6 +14,7 @@ import com.ibm.wala.shrike.shrikeBT.AnalysisResult;
 import com.ibm.wala.shrike.shrikeBT.Constants;
 import java.util.HashSet;
 import java.util.Iterator;
+import javax.annotation.Nullable;
 
 /**
  * This class takes the raw information from a ClassHierarchyProvider and computes type operations
@@ -159,7 +160,8 @@ public final class ClassHierarchy {
    * @param t2 a type in JVM format
    * @return whether t1 is a subtype of t2 (YES, NO, MAYBE)
    */
-  public static AnalysisResult isSubtypeOf(ClassHierarchyProvider hierarchy, String t1, String t2) {
+  public static AnalysisResult isSubtypeOf(
+      @Nullable ClassHierarchyProvider hierarchy, String t1, String t2) {
     if (t1 == null || t2 == null) {
       return NO;
     } else if (t1.equals(t2)) {
@@ -360,7 +362,9 @@ public final class ClassHierarchy {
    * @return the most specific common supertype of t1 and t2, or TYPE_unknown if it cannot be
    *     determined or cannot be represented as a Java type, or null if there is no common supertype
    */
-  public static String findCommonSupertype(ClassHierarchyProvider hierarchy, String t1, String t2) {
+  @Nullable
+  public static String findCommonSupertype(
+      @Nullable ClassHierarchyProvider hierarchy, String t1, String t2) {
     if (t1 == null || t2 == null) {
       return null;
     } else if (t1.equals(t2)) {

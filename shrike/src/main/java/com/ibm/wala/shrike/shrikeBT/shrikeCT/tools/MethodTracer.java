@@ -25,6 +25,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.PrintStream;
 import java.io.Writer;
+import javax.annotation.Nullable;
 
 /**
  * This is a demo class.
@@ -47,7 +48,7 @@ public class MethodTracer {
 
   private static final boolean INSTRUMENT_CALLERS = false;
 
-  private static OfflineInstrumenter instrumenter;
+  @Nullable private static OfflineInstrumenter instrumenter;
 
   public static void main(String[] args) throws Exception {
     for (int i = 0; i < 1; i++) {
@@ -167,7 +168,7 @@ public class MethodTracer {
       }
     }
 
-    if (ci.isChanged()) {
+    if (ci.isChanged() && instrumenter != null) {
       instrumenter.outputModifiedClass(ci);
     }
   }

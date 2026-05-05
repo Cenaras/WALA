@@ -10,21 +10,25 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /** This class represents get and getstatic instructions. */
 public class GetInstruction extends Instruction implements IGetInstruction {
-  protected String type;
+  @Nullable protected String type;
 
-  protected String classType;
+  @Nullable protected String classType;
 
-  protected String fieldName;
+  @Nullable protected String fieldName;
 
-  GetInstruction(short opcode, String type, String classType, String fieldName) {
+  GetInstruction(
+      short opcode, @Nullable String type, @Nullable String classType, @Nullable String fieldName) {
     super(opcode);
     this.type = type;
     this.classType = classType;
     this.fieldName = fieldName;
   }
 
+  @Nullable
   ConstantPoolReader getLazyConstantPool() {
     return null;
   }
@@ -96,25 +100,28 @@ public class GetInstruction extends Instruction implements IGetInstruction {
   public final boolean equals(Object o) {
     if (o instanceof GetInstruction) {
       GetInstruction i = (GetInstruction) o;
-      return i.getFieldType().equals(getFieldType())
-          && i.getClassType().equals(getClassType())
-          && i.getFieldName().equals(getFieldName())
+      return java.util.Objects.equals(getFieldType(), i.getFieldType())
+          && java.util.Objects.equals(getClassType(), i.getClassType())
+          && java.util.Objects.equals(getFieldName(), i.getFieldName())
           && i.opcode == opcode;
     } else {
       return false;
     }
   }
 
+  @Nullable
   @Override
   public String getClassType() {
     return classType;
   }
 
+  @Nullable
   @Override
   public String getFieldName() {
     return fieldName;
   }
 
+  @Nullable
   @Override
   public String getFieldType() {
     return type;
@@ -127,9 +134,9 @@ public class GetInstruction extends Instruction implements IGetInstruction {
 
   @Override
   public final int hashCode() {
-    return getClassType().hashCode()
-        + 11113 * getFieldType().hashCode()
-        + 398011 * getFieldName().hashCode()
+    return (getClassType() == null ? 1 : getClassType().hashCode())
+        + 11113 * (getFieldType() == null ? 1 : getFieldType().hashCode())
+        + 398011 * (getFieldName() == null ? 1 : getFieldName().hashCode())
         + opcode;
   }
 
@@ -138,8 +145,9 @@ public class GetInstruction extends Instruction implements IGetInstruction {
     return isStatic() ? 0 : 1;
   }
 
+  @Nullable
   @Override
-  public final String getPushedType(String[] types) {
+  public final String getPushedType(@Nullable String[] types) {
     return getFieldType();
   }
 

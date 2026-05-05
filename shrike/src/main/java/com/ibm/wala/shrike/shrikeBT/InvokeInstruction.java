@@ -10,15 +10,21 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /** This class represents method invocation instructions. */
 public class InvokeInstruction extends Instruction implements IInvokeInstruction {
-  protected String type;
+  @Nullable protected String type;
 
-  protected String classType;
+  @Nullable protected String classType;
 
-  protected String methodName;
+  @Nullable protected String methodName;
 
-  InvokeInstruction(short opcode, String type, String classType, String methodName) {
+  InvokeInstruction(
+      short opcode,
+      @Nullable String type,
+      @Nullable String classType,
+      @Nullable String methodName) {
     super(opcode);
     this.type = type;
     this.classType = classType;
@@ -59,6 +65,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
     return new InvokeInstruction(opcode, type, className, methodName);
   }
 
+  @Nullable
   ConstantPoolReader getLazyConstantPool() {
     return null;
   }
@@ -119,25 +126,28 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
   public final boolean equals(Object o) {
     if (o instanceof InvokeInstruction) {
       InvokeInstruction i = (InvokeInstruction) o;
-      return i.getMethodSignature().equals(getMethodSignature())
-          && i.getClassType().equals(getClassType())
-          && i.getMethodName().equals(getMethodName())
+      return java.util.Objects.equals(i.getMethodSignature(), getMethodSignature())
+          && java.util.Objects.equals(i.getClassType(), getClassType())
+          && java.util.Objects.equals(i.getMethodName(), getMethodName())
           && i.opcode == opcode;
     } else {
       return false;
     }
   }
 
+  @Nullable
   @Override
   public String getClassType() {
     return classType;
   }
 
+  @Nullable
   @Override
   public String getMethodName() {
     return methodName;
   }
 
+  @Nullable
   @Override
   public String getMethodSignature() {
     return type;
@@ -164,10 +174,12 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
 
   @Override
   public final int hashCode() {
-    return getMethodSignature().hashCode()
-        + 9011 * getClassType().hashCode()
-        + 317 * getMethodName().hashCode()
-        + opcode * 3188;
+    return getMethodSignature() == null
+        ? 1
+        : getMethodSignature().hashCode()
+            + 9011 * (getClassType() == null ? 1 : getClassType().hashCode())
+            + 317 * (getMethodName() == null ? 1 : getMethodName().hashCode())
+            + opcode * 3188;
   }
 
   @Override
@@ -176,6 +188,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
         + Util.getParamsCount(getMethodSignature());
   }
 
+  @Nullable
   @Override
   public final String getPushedType(String[] types) {
     String t = Util.getReturnType(getMethodSignature());
@@ -189,8 +202,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
   @Override
   public final byte getPushedWordSize() {
     String t = getMethodSignature();
-    int index = t.lastIndexOf(')');
-    return Util.getWordSize(t, index + 1);
+    return Util.getWordSize(t, t.lastIndexOf(')') + 1);
   }
 
   @Override

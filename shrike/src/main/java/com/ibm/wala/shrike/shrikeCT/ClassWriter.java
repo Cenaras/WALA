@@ -12,8 +12,10 @@ package com.ibm.wala.shrike.shrikeCT;
 
 import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
 import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser.ReferenceToken;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.HashMap;
+import javax.annotation.Nullable;
 
 /** This class formats and writes class data into JVM format. */
 public class ClassWriter implements ClassConstants {
@@ -22,9 +24,9 @@ public class ClassWriter implements ClassConstants {
 
   private int minorVersion = 0;
 
-  private ConstantPoolParser rawCP;
+  @Nullable private ConstantPoolParser rawCP;
 
-  private HashMap<Object, Integer> cachedCPEntries = new HashMap<>(1);
+  @Nullable private HashMap<Object, Integer> cachedCPEntries = new HashMap<>(1);
 
   private final ArrayList<Object> newCPEntries = new ArrayList<>(1);
 
@@ -40,7 +42,7 @@ public class ClassWriter implements ClassConstants {
 
   private int superClass;
 
-  private int[] superInterfaces;
+  @Nullable private int[] superInterfaces;
 
   private int accessFlags;
 
@@ -258,48 +260,57 @@ public class ClassWriter implements ClassConstants {
     nextCPIndex = cp.getItemCount();
 
     if (cacheEntries) {
+      if (this.cachedCPEntries == null) {
+        throw new IllegalArgumentException(
+            "Cannot set raw constant pool during makeBytes() processing!");
+      }
       for (int i = 1; i < nextCPIndex; i++) {
         byte t = cp.getItemType(i);
         switch (t) {
           case CONSTANT_String:
-            cachedCPEntries.put(new CWStringItem(cp.getCPString(i), CONSTANT_String), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWStringItem(cp.getCPString(i), CONSTANT_String), i);
             break;
           case CONSTANT_Class:
-            cachedCPEntries.put(new CWStringItem(cp.getCPClass(i), CONSTANT_Class), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWStringItem(cp.getCPClass(i), CONSTANT_Class), i);
             break;
           case CONSTANT_MethodType:
-            cachedCPEntries.put(new CWStringItem(cp.getCPMethodType(i), CONSTANT_MethodType), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWStringItem(cp.getCPMethodType(i), CONSTANT_MethodType), i);
             break;
           case CONSTANT_MethodHandle:
           case CONSTANT_FieldRef:
           case CONSTANT_InterfaceMethodRef:
           case CONSTANT_MethodRef:
-            cachedCPEntries.put(
-                new CWRef(t, cp.getCPRefClass(i), cp.getCPRefName(i), cp.getCPRefType(i)), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWRef(t, cp.getCPRefClass(i), cp.getCPRefName(i), cp.getCPRefType(i)), i);
             break;
           case CONSTANT_NameAndType:
-            cachedCPEntries.put(new CWNAT(cp.getCPNATName(i), cp.getCPNATType(i)), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWNAT(cp.getCPNATName(i), cp.getCPNATType(i)), i);
             break;
           case CONSTANT_InvokeDynamic:
-            cachedCPEntries.put(
-                new CWInvokeDynamic(
-                    cp.getCPDynBootstrap(i), cp.getCPDynName(i), cp.getCPDynType(i)),
-                i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(
+                    new CWInvokeDynamic(
+                        cp.getCPDynBootstrap(i), cp.getCPDynName(i), cp.getCPDynType(i)),
+                    i);
             break;
           case CONSTANT_Integer:
-            cachedCPEntries.put(cp.getCPInt(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(cp.getCPInt(i), i);
             break;
           case CONSTANT_Float:
-            cachedCPEntries.put(cp.getCPFloat(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(cp.getCPFloat(i), i);
             break;
           case CONSTANT_Long:
-            cachedCPEntries.put(cp.getCPLong(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(Long.valueOf(cp.getCPLong(i)), i);
             break;
           case CONSTANT_Double:
-            cachedCPEntries.put(cp.getCPDouble(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(Double.valueOf(cp.getCPDouble(i)), i);
             break;
           case CONSTANT_Utf8:
-            cachedCPEntries.put(cp.getCPUtf8(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(cp.getCPUtf8(i), i);
             break;
           default:
             throw new UnsupportedOperationException(
@@ -317,7 +328,7 @@ public class ClassWriter implements ClassConstants {
     forceAddCPEntries = force;
   }
 
-  protected int addCPEntry(Object o, int size) {
+  protected int addCPEntry(@Nullable Object o, int size) {
     if (cachedCPEntries == null) {
       throw new IllegalArgumentException(
           "Cannot add a new constant pool entry during makeBytes() processing!");
@@ -344,7 +355,7 @@ public class ClassWriter implements ClassConstants {
    *
    * @return the index of a constant pool item with the right value
    */
-  public int addCPUtf8(String s) {
+  public int addCPUtf8(@Nullable String s) {
     return addCPEntry(s, 1);
   }
 
@@ -384,14 +395,14 @@ public class ClassWriter implements ClassConstants {
     return addCPEntry(d, 2);
   }
 
-  private int addCPString(String s, byte type) {
+  private int addCPString(@Nullable String s, byte type) {
     if (s == null) {
       throw new IllegalArgumentException("null s: " + s);
     }
     return addCPEntry(new CWStringItem(s, type), 1);
   }
 
-  public int addCPMethodHandle(ReferenceToken c) {
+  public int addCPMethodHandle(@Nullable ReferenceToken c) {
     if (c == null) {
       throw new IllegalArgumentException("null c: " + c);
     }
@@ -410,7 +421,7 @@ public class ClassWriter implements ClassConstants {
    *
    * @return the index of a constant pool item with the right value
    */
-  public int addCPString(String s) {
+  public int addCPString(@Nullable String s) {
     return addCPString(s, CONSTANT_String);
   }
 
@@ -430,7 +441,7 @@ public class ClassWriter implements ClassConstants {
    * @param s the class name, in JVM format (e.g., java/lang/Object)
    * @return the index of a constant pool item with the right value
    */
-  public int addCPMethodType(String s) {
+  public int addCPMethodType(@Nullable String s) {
     return addCPString(s, CONSTANT_MethodType);
   }
 
@@ -517,7 +528,7 @@ public class ClassWriter implements ClassConstants {
   }
 
   /** Set the constant pool indices for the names of the implemented interfaces. */
-  public void setInterfaceNameIndices(int[] interfaces) {
+  public void setInterfaceNameIndices(@Nullable int[] interfaces) {
     if (interfaces != null) {
       if (interfaces.length > 0xFFFF) {
         throw new IllegalArgumentException("Too many interfaces implemented: " + interfaces.length);
@@ -540,7 +551,7 @@ public class ClassWriter implements ClassConstants {
    * Set the name of the superclass; if c is null, then there is no superclass (this must be
    * java/lang/Object).
    */
-  public void setSuperName(String c) {
+  public void setSuperName(@Nullable String c) {
     setSuperNameIndex(c == null ? 0 : addCPClass(c));
   }
 
@@ -629,7 +640,8 @@ public class ClassWriter implements ClassConstants {
    * @param type the method type in JVM format (e.g., V(ILjava/lang/Object;) )
    * @param attributes the attributes in raw form, one Element per attribute
    */
-  public void addMethod(int access, String name, String type, Element[] attributes) {
+  public void addMethod(
+      int access, @Nullable String name, @Nullable String type, Element[] attributes) {
     addMethod(access, addCPUtf8(name), addCPUtf8(type), attributes);
   }
 

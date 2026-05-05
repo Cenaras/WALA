@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /** This class represents comparisons between floats, longs and doubles. */
 public final class ComparisonInstruction extends Instruction implements IComparisonInstruction {
   private ComparisonInstruction(short opcode) {
@@ -112,7 +114,7 @@ public final class ComparisonInstruction extends Instruction implements ICompari
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return Constants.TYPE_boolean;
   }
 

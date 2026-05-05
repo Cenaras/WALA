@@ -18,8 +18,10 @@
 package com.ibm.wala.shrike.sourcepos;
 
 import com.ibm.wala.shrike.sourcepos.InvalidRangeException.Cause;
+import com.uber.nullaway.annotations.Initializer;
 import java.io.DataInputStream;
 import java.io.IOException;
+import javax.annotation.Nullable;
 
 /**
  * This class represents the MethodPositions attribute.
@@ -82,6 +84,7 @@ public final class MethodPositions extends PositionsAttribute {
     }
   }
 
+  @Initializer
   @Override
   protected void readData(DataInputStream in) throws IOException {
     declaration = readRange(in, "declaration_start", "declaration_end", false);
@@ -161,6 +164,7 @@ public final class MethodPositions extends PositionsAttribute {
    * @throws IOException if the input stream cannot be read
    * @throws InvalidPositionException if the read position is invalid
    */
+  @Nullable
   private static Position readPosition(DataInputStream in, String varName)
       throws IOException, InvalidPositionException {
     Position pos = null;

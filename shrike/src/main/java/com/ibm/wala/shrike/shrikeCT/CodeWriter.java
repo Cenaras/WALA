@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeCT;
 
+import javax.annotation.Nullable;
+
 /**
  * This class helps emit Code elements.
  *
@@ -23,11 +25,11 @@ public final class CodeWriter extends ClassWriter.Element {
 
   private int maxStack = -1;
 
-  private byte[] code;
+  @Nullable private byte[] code;
 
-  private int[] exnHandlers;
+  @Nullable private int[] exnHandlers;
 
-  private ClassWriter.Element[] attributes;
+  @Nullable private ClassWriter.Element[] attributes;
 
   /**
    * Build an empty serializable Code attribute.
@@ -63,6 +65,10 @@ public final class CodeWriter extends ClassWriter.Element {
   @Override
   public int getSize() throws IllegalArgumentException {
     verify();
+
+    if (code == null) {
+      throw new IllegalArgumentException("code not initialized");
+    }
 
     int size = 14 + code.length + 2 + (exnHandlers == null ? 0 : exnHandlers.length) * 2 + 2;
     if (attributes != null) {

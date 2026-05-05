@@ -10,21 +10,25 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /** This class represents put and putstatic instructions. */
 public class PutInstruction extends Instruction implements IPutInstruction {
-  protected String type;
+  @Nullable protected String type;
 
-  protected String classType;
+  @Nullable protected String classType;
 
-  protected String fieldName;
+  @Nullable protected String fieldName;
 
-  PutInstruction(short opcode, String type, String classType, String fieldName) {
+  PutInstruction(
+      short opcode, @Nullable String type, @Nullable String classType, @Nullable String fieldName) {
     super(opcode);
     this.type = type;
     this.classType = classType;
     this.fieldName = fieldName;
   }
 
+  @Nullable
   ConstantPoolReader getLazyConstantPool() {
     return null;
   }
@@ -96,25 +100,28 @@ public class PutInstruction extends Instruction implements IPutInstruction {
   public final boolean equals(Object o) {
     if (o instanceof PutInstruction) {
       PutInstruction i = (PutInstruction) o;
-      return i.getFieldType().equals(getFieldType())
-          && i.getClassType().equals(getClassType())
-          && i.getFieldName().equals(getFieldName())
+      return java.util.Objects.equals(getFieldType(), i.getFieldType())
+          && java.util.Objects.equals(getClassType(), i.getClassType())
+          && java.util.Objects.equals(getFieldName(), i.getFieldName())
           && i.opcode == opcode;
     } else {
       return false;
     }
   }
 
+  @Nullable
   @Override
   public String getClassType() {
     return classType;
   }
 
+  @Nullable
   @Override
   public String getFieldType() {
     return type;
   }
 
+  @Nullable
   @Override
   public String getFieldName() {
     return fieldName;
@@ -127,9 +134,9 @@ public class PutInstruction extends Instruction implements IPutInstruction {
 
   @Override
   public final int hashCode() {
-    return getClassType().hashCode()
-        + 9011 * getClassType().hashCode()
-        + 317 * getFieldName().hashCode()
+    return (getClassType() == null ? 1 : getClassType().hashCode())
+        + 9011 * (getClassType() == null ? 1 : getClassType().hashCode())
+        + 317 * (getFieldName() == null ? 1 : getFieldName().hashCode())
         + opcode;
   }
 

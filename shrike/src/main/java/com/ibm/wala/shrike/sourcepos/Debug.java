@@ -22,6 +22,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * @author Juergen Graf &lt;juergen.graf@gmail.com&gt;
@@ -49,7 +50,7 @@ public final class Debug {
     }
   }
 
-  private static PrintStream OUT_STREAM = System.out;
+  @Nullable private static PrintStream OUT_STREAM = System.out;
 
   private static final Map<LogLevel, LogStream> logStreams = new EnumMap<>(LogLevel.class);
 
@@ -96,7 +97,7 @@ public final class Debug {
     log(LogLevel.ERROR, str + '\n', obj);
   }
 
-  public static void warn(String str, Object... obj) {
+  public static void warn(@Nullable String str, @Nullable Object... obj) {
     log(LogLevel.WARN, str + '\n', obj);
   }
 
@@ -197,6 +198,7 @@ public final class Debug {
     }
   }
 
+  @Nullable
   public static PrintStream getStream(LogLevel level) {
     LogStream logStream = logStreams.get(level);
     if (OUT_STREAM != null && logStream == null) {

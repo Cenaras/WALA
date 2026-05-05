@@ -10,9 +10,11 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
+import javax.annotation.Nullable;
 
 /**
  * This class is a container for a bunch of information that we might know about a method. It's here
@@ -229,6 +231,7 @@ public final class MethodData {
    *
    * @return the annotation or null if there isn't one
    */
+  @Nullable
   public Results getInfo(Object key) {
     return map.get(key);
   }
@@ -246,7 +249,8 @@ public final class MethodData {
     for (Iterator<Object> i = map.keySet().iterator(); i.hasNext(); ) {
       Object key = i.next();
       Results r = map.get(key);
-      if (r.notifyUpdate(this, instructions, handlers, newInstructionMap)) {
+      if (Nullability.castToNonnull(r)
+          .notifyUpdate(this, instructions, handlers, newInstructionMap)) {
         i.remove();
       }
     }

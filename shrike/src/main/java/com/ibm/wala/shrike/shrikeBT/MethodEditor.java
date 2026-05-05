@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -65,7 +67,7 @@ public final class MethodEditor {
 
   private ExceptionHandler[][] handlers;
 
-  private final MethodData methodInfo;
+  @Nullable private final MethodData methodInfo;
 
   // working
   private static final int BEFORE_PASS = 0x01;
@@ -80,35 +82,35 @@ public final class MethodEditor {
 
   private int patchCount;
 
-  private Patch[] beforePatches;
+  @Nullable private Patch[] beforePatches;
 
-  private Patch[] afterPatches;
+  @Nullable private Patch[] afterPatches;
 
-  private Patch[] lastAfterPatches;
+  @Nullable private Patch[] lastAfterPatches;
 
-  private Patch[] replacementPatches;
+  @Nullable private Patch[] replacementPatches;
 
-  private Patch methodStartPatches;
+  @Nullable private Patch methodStartPatches;
 
-  private Patch afterMethodPatches;
+  @Nullable private Patch afterMethodPatches;
 
-  private HandlerPatch[] instructionHandlerPatches;
+  @Nullable private HandlerPatch[] instructionHandlerPatches;
 
-  private HandlerPatch methodHandlerPatches;
+  @Nullable private HandlerPatch methodHandlerPatches;
 
   private int nextLabel;
 
   /** This patch lets us stuff an exception handler into the code. */
   private static class HandlerPatch {
-    final HandlerPatch next;
+    @Nullable final HandlerPatch next;
 
-    final String catchClass;
+    @Nullable final String catchClass;
 
     final int label;
 
     final Patch patch;
 
-    HandlerPatch(HandlerPatch next, String catchClass, int label, Patch patch) {
+    HandlerPatch(@Nullable HandlerPatch next, @Nullable String catchClass, int label, Patch patch) {
       this.next = next;
       this.catchClass = catchClass;
       this.label = label;
@@ -122,7 +124,7 @@ public final class MethodEditor {
    *
    * @throws IllegalArgumentException if info is null
    */
-  public MethodEditor(MethodData info) {
+  public MethodEditor(@Nullable MethodData info) {
     if (info == null) {
       throw new IllegalArgumentException("info is null");
     }
@@ -217,7 +219,7 @@ public final class MethodEditor {
 
     final int[] labelDefs;
 
-    ExceptionHandler[] additionalHandlers;
+    @Nullable ExceptionHandler[] additionalHandlers;
 
     int originalBytecode;
 
@@ -301,9 +303,9 @@ public final class MethodEditor {
 
   /** This class is subclassed for each kind of patch that you want to apply. */
   public abstract static class Patch {
-    Patch next;
+    @Nullable Patch next;
 
-    final Patch insert(Patch next) {
+    final Patch insert(@Nullable Patch next) {
       this.next = next;
       return this;
     }
@@ -313,6 +315,7 @@ public final class MethodEditor {
   }
 
   /** This must be called before inserting any patches. */
+  @Initializer
   public void beginPass() {
     verifyState(BEFORE_PASS);
     state = DURING_PASS;
@@ -440,7 +443,7 @@ public final class MethodEditor {
    * exception first; if an exception is rethrown, then the next-to-last one added handles that
    * exception, etc.
    */
-  public void addInstructionExceptionHandler(int i, String catchClass, Patch p) {
+  public void addInstructionExceptionHandler(int i, @Nullable String catchClass, Patch p) {
     verifyState(DURING_PASS);
     try {
       instructionHandlerPatches[i] =
@@ -459,7 +462,7 @@ public final class MethodEditor {
    * exception first; if an exception is rethrown, then the next-to-last one added handles that
    * exception, etc.
    */
-  public void addMethodExceptionHandler(String catchClass, Patch p) {
+  public void addMethodExceptionHandler(@Nullable String catchClass, Patch p) {
     verifyState(DURING_PASS);
     if (p == null) {
       throw new IllegalArgumentException("null p");
@@ -488,11 +491,12 @@ public final class MethodEditor {
    * @return the MethodData used to create this editor, or null if no MethodData is linked to this
    *     editor
    */
+  @Nullable
   public MethodData getData() {
     return methodInfo;
   }
 
-  private static ExceptionHandler[] makeExceptionArray(HandlerPatch hp) {
+  private static ExceptionHandler[] makeExceptionArray(@Nullable HandlerPatch hp) {
     if (hp == null) {
       return noHandlers;
     } else {
@@ -681,7 +685,7 @@ public final class MethodEditor {
   public static class Visitor extends IInstruction.Visitor {
     private int index;
 
-    private MethodEditor editor;
+    @Nullable private MethodEditor editor;
 
     /** Set the current editor and instruction index for this visitor. */
     public final void setIndex(MethodEditor e, int i) {
@@ -698,17 +702,23 @@ public final class MethodEditor {
 
     /** Insert a patch after the current instruction in the code. */
     public final void insertAfter(Patch p) {
-      editor.insertAfter(index, p);
+      if (editor != null) {
+        Nullability.castToNonnull(editor).insertAfter(index, p);
+      }
     }
 
     /** Insert a patch before the current instruction in the code. */
     public final void insertBefore(Patch p) {
-      editor.insertBefore(index, p);
+      if (editor != null) {
+        Nullability.castToNonnull(editor).insertBefore(index, p);
+      }
     }
 
     /** Replace the current instruction in the code with a patch. */
     public final void replaceWith(Patch p) {
-      editor.replaceWith(index, p);
+      if (editor != null) {
+        Nullability.castToNonnull(editor).replaceWith(index, p);
+      }
     }
 
     /**
@@ -718,8 +728,10 @@ public final class MethodEditor {
      *     or null to catch all exceptions
      * @param p the code to handle the exception
      */
-    public final void addInstructionExceptionHandler(String catchClass, Patch p) {
-      editor.addInstructionExceptionHandler(index, catchClass, p);
+    public final void addInstructionExceptionHandler(@Nullable String catchClass, Patch p) {
+      if (editor != null) {
+        editor.addInstructionExceptionHandler(index, catchClass, p);
+      }
     }
   }
 }

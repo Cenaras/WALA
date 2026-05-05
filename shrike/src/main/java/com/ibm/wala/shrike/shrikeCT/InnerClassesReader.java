@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeCT;
 
 import java.util.Arrays;
+import javax.annotation.Nullable;
 
 /** This class reads InnerClasses attributes. */
 public final class InnerClassesReader extends AttributeReader {
@@ -50,6 +51,7 @@ public final class InnerClassesReader extends AttributeReader {
    * return the name of the outer class recorded as the enclosing class for a class named s. return
    * null if not found.
    */
+  @Nullable
   public String getOuterClass(String s) throws InvalidClassFileException {
     String[] inner = getInnerClasses();
     for (int i = 0; i < inner.length; i++) {

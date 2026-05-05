@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /**
  * @author sfink
  *     <p>Basic functionality we expect of any instruction implementation
@@ -105,7 +107,8 @@ public interface IInstruction {
    *     poppedTypes is null, then we don't know the incoming stack types and the result of this
    *     method may be less accurate
    */
-  String getPushedType(String[] poppedTypesToCheck);
+  @Nullable
+  String getPushedType(@Nullable String[] poppedTypesToCheck);
 
   /**
    * @return the JVM word size of the value this instruction pushes onto the stack, or 0 if this

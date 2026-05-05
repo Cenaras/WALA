@@ -10,12 +10,17 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 public interface IGetInstruction extends IInstruction, IMemoryOperation {
 
+  @Nullable
   String getClassType();
 
+  @Nullable
   String getFieldName();
 
+  @Nullable
   String getFieldType();
 
   boolean isStatic();

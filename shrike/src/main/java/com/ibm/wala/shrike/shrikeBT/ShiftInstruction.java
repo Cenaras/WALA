@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeBT;
 
 import java.util.Arrays;
+import javax.annotation.Nullable;
 
 /**
  * ShiftInstructions are distinguished from BinaryOpInstructions because most binary operations in
@@ -68,7 +69,7 @@ public final class ShiftInstruction extends Instruction implements IShiftInstruc
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return getType();
   }
 

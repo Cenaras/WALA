@@ -36,11 +36,13 @@ import com.ibm.wala.shrike.shrikeCT.LocalVariableTableReader;
 import com.ibm.wala.shrike.shrikeCT.LocalVariableTableWriter;
 import com.ibm.wala.shrike.shrikeCT.SourceFileReader;
 import com.ibm.wala.shrike.shrikeCT.SourceFileWriter;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.zip.ZipEntry;
+import javax.annotation.Nullable;
 
 public class CopyWriter {
   private static final String USAGE =
@@ -51,9 +53,9 @@ public class CopyWriter {
           + "    -c <copyright>              Make the copyright string be\n"
           + "                                '\u00A9 Copyright <copyright>'";
 
-  private static OfflineInstrumenter instrumenter;
+  @Nullable private static OfflineInstrumenter instrumenter;
 
-  public static String copyright;
+  @Nullable public static String copyright;
 
   public static final String copyrightAttrName = "com.ibm.Copyright";
 
@@ -169,12 +171,14 @@ public class CopyWriter {
                   decoder,
                   cr.getMethodAccessFlags(m),
                   CTDecoder.convertClassToType(cr.getName()),
-                  cr.getMethodName(m),
-                  cr.getMethodType(m));
+                  Nullability.castToNonnull(cr.getMethodName(m)),
+                  Nullability.castToNonnull(cr.getMethodType(m)));
           CTCompiler compiler = CTCompiler.make(w, md);
           compiler.compile();
-          if (compiler.getAuxiliaryMethods().length > 0)
+          Compiler.Output[] aux = compiler.getAuxiliaryMethods();
+          if (aux != null && aux.length > 0) {
             throw new Error("Where did this auxiliary method come from?");
+          }
           Compiler.Output out = compiler.getOutput();
           CodeWriter cw = new CodeWriter(w);
           cw.setMaxLocals(out.getMaxLocals());
@@ -347,8 +351,8 @@ public class CopyWriter {
       cr.initFieldAttributeIterator(i, iter);
       w.addField(
           cr.getFieldAccessFlags(i),
-          cr.getFieldName(i),
-          cr.getFieldType(i),
+          Nullability.castToNonnull(cr.getFieldName(i)),
+          Nullability.castToNonnull(cr.getFieldType(i)),
           collectAttributes(cr, i, w, iter));
     }
 
@@ -367,6 +371,9 @@ public class CopyWriter {
       w.addClassAttribute(transformAttribute(cr, 0, w, iter));
     }
 
+    if (instrumenter == null) {
+      throw new IllegalStateException("instrumenter is null");
+    }
     instrumenter.outputModifiedClass(ci, w);
   }
 }

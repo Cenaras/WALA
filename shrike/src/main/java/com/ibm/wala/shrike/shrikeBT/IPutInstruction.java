@@ -10,12 +10,17 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 public interface IPutInstruction extends IInstruction {
 
+  @Nullable
   String getClassType();
 
+  @Nullable
   String getFieldType();
 
+  @Nullable
   String getFieldName();
 
   boolean isStatic();

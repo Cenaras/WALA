@@ -16,6 +16,7 @@ import com.ibm.wala.shrike.shrikeBT.ILoadInstruction;
 import com.ibm.wala.shrike.shrikeBT.IStoreInstruction;
 import com.ibm.wala.shrike.shrikeBT.MethodData;
 import com.ibm.wala.shrike.shrikeBT.Util;
+import javax.annotation.Nullable;
 
 /**
  * This method annotation parcels out fresh local variables for use as temporaries by
@@ -90,7 +91,8 @@ public class LocalAllocator implements MethodData.Results {
     return l.allocateLocals(count);
   }
 
-  public static int allocate(MethodData info, String type) throws IllegalArgumentException {
+  public static int allocate(MethodData info, @Nullable String type)
+      throws IllegalArgumentException {
     return allocate(info, type == null ? 2 : Util.getWordSize(type));
   }
 

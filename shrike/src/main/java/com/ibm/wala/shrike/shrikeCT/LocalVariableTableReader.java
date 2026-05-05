@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeCT;
 
 import java.util.Arrays;
+import javax.annotation.Nullable;
 
 /**
  * This class reads LocalVariableTable attributes.
@@ -63,6 +64,7 @@ public final class LocalVariableTableReader extends AttributeReader {
    *     containing a pair (nameIndex, typeIndex) for each local variable; a pair (0,0) indicates
    *     there is no information for that local variable at that offset
    */
+  @Nullable
   public static int[][] makeVarMap(CodeReader code)
       throws InvalidClassFileException, IllegalArgumentException {
     if (code == null) {

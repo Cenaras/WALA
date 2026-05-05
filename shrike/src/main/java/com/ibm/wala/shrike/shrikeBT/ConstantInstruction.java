@@ -14,6 +14,7 @@ import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
 import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser;
 import java.util.Arrays;
 import java.util.Objects;
+import javax.annotation.Nullable;
 
 /** A ConstantInstruction pushes some constant value onto the stack. */
 public abstract class ConstantInstruction extends Instruction {
@@ -53,9 +54,9 @@ public abstract class ConstantInstruction extends Instruction {
   }
 
   public static class ClassToken {
-    private final String typeName;
+    @Nullable private final String typeName;
 
-    ClassToken(String typeName) {
+    ClassToken(@Nullable String typeName) {
       this.typeName = typeName;
     }
 
@@ -76,6 +77,7 @@ public abstract class ConstantInstruction extends Instruction {
       return true;
     }
 
+    @Nullable
     public String getTypeName() {
       return typeName;
     }
@@ -85,6 +87,7 @@ public abstract class ConstantInstruction extends Instruction {
     super(opcode);
   }
 
+  @Nullable
   ConstantPoolReader getLazyConstantPool() {
     return null;
   }
@@ -104,6 +107,7 @@ public abstract class ConstantInstruction extends Instruction {
       return preallocated;
     }
 
+    @Nullable
     @Override
     public Object getValue() {
       return null;
@@ -413,9 +417,9 @@ public abstract class ConstantInstruction extends Instruction {
   }
 
   static class ConstString extends ConstantInstruction {
-    protected String value;
+    @Nullable protected String value;
 
-    protected ConstString(short opcode, String value) {
+    protected ConstString(short opcode, @Nullable String value) {
       super(opcode);
       this.value = value;
     }
@@ -424,6 +428,7 @@ public abstract class ConstantInstruction extends Instruction {
       return new ConstString(OP_ldc_w, v);
     }
 
+    @Nullable
     @Override
     public Object getValue() {
       return value;
@@ -466,9 +471,9 @@ public abstract class ConstantInstruction extends Instruction {
   }
 
   static class ConstClass extends ConstantInstruction {
-    protected String typeName;
+    @Nullable protected String typeName;
 
-    protected ConstClass(short opcode, String typeName) {
+    protected ConstClass(short opcode, @Nullable String typeName) {
       super(opcode);
       this.typeName = typeName;
     }
@@ -525,13 +530,14 @@ public abstract class ConstantInstruction extends Instruction {
   }
 
   static class ConstMethodType extends ConstantInstruction {
-    protected String descriptor;
+    @Nullable protected String descriptor;
 
-    ConstMethodType(short opcode, String descriptor) {
+    ConstMethodType(short opcode, @Nullable String descriptor) {
       super(opcode);
       this.descriptor = descriptor;
     }
 
+    @Nullable
     @Override
     public Object getValue() {
       return descriptor;
@@ -574,13 +580,14 @@ public abstract class ConstantInstruction extends Instruction {
   }
 
   static class ConstMethodHandle extends ConstantInstruction {
-    protected Object value;
+    @Nullable protected Object value;
 
-    public ConstMethodHandle(short opcode, Object value) {
+    public ConstMethodHandle(short opcode, @Nullable Object value) {
       super(opcode);
       this.value = value;
     }
 
+    @Nullable
     @Override
     public Object getValue() {
       return value;
@@ -639,6 +646,7 @@ public abstract class ConstantInstruction extends Instruction {
       return value;
     }
 
+    @Nullable
     @Override
     public String getType() {
       return null;
@@ -682,14 +690,16 @@ public abstract class ConstantInstruction extends Instruction {
   /**
    * @return the constant value pushed: an Integer, a Long, a Float, a Double, a String, or null
    */
+  @Nullable
   public abstract Object getValue();
 
   /**
    * @return the type of the value pushed
    */
+  @Nullable
   public abstract String getType();
 
-  public static ConstantInstruction make(String type, Object constant)
+  public static ConstantInstruction make(String type, @Nullable Object constant)
       throws IllegalArgumentException {
     if (type == null && constant != null) {
       throw new IllegalArgumentException("(type == null) and (constant != null)");
@@ -736,7 +746,7 @@ public abstract class ConstantInstruction extends Instruction {
     return ConstDouble.makeInternal(d);
   }
 
-  public static ConstantInstruction makeString(String s) {
+  public static ConstantInstruction makeString(@Nullable String s) {
     return s == null ? ConstNull.makeInternal() : ConstString.makeInternal(s);
   }
 
@@ -744,6 +754,7 @@ public abstract class ConstantInstruction extends Instruction {
     return ConstClass.makeInternal(s);
   }
 
+  @Nullable
   public static ConstantInstruction make(ConstantPoolReader cp, int index) {
     switch (cp.getConstantPoolItemType(index)) {
       case CONSTANT_Integer:
@@ -795,7 +806,7 @@ public abstract class ConstantInstruction extends Instruction {
   }
 
   @Override
-  public final String getPushedType(String[] types) {
+  public final String getPushedType(@Nullable String[] types) {
     return getType();
   }
 
@@ -815,7 +826,7 @@ public abstract class ConstantInstruction extends Instruction {
     v.visitConstant(this);
   }
 
-  private static String quote(Object o) {
+  private static String quote(@Nullable Object o) {
     if (o instanceof String) {
       String s = (String) o;
       StringBuilder buf = new StringBuilder("\"");

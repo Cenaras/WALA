@@ -20,6 +20,7 @@ package com.ibm.wala.shrike.sourcepos;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * An exception for invalid data in the CharacterRangeTable.
@@ -35,7 +36,7 @@ class InvalidCRTDataException extends Exception {
   private static final long serialVersionUID = 1088484553652342438L;
 
   /** Stores additional information */
-  private List<Object> data;
+  @Nullable private List<Object> data;
 
   /** Creates a new instance of {@code InvalidCRTDataException} without detail message. */
   InvalidCRTDataException() {}

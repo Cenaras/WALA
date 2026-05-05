@@ -10,11 +10,13 @@
  */
 package com.ibm.wala.shrike.bench;
 
+import javax.annotation.Nullable;
+
 /**
  * @author roca@us.ibm.com
  */
 public class Slots {
-  public static Object o;
+  @Nullable public static Object o;
 
   public static int i;
 }

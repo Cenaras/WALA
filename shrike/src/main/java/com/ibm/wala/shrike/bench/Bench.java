@@ -29,10 +29,12 @@ import com.ibm.wala.shrike.shrikeBT.shrikeCT.ClassInstrumenter;
 import com.ibm.wala.shrike.shrikeBT.shrikeCT.OfflineInstrumenter;
 import com.ibm.wala.shrike.shrikeCT.ClassConstants;
 import com.ibm.wala.shrike.shrikeCT.ClassWriter;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.PrintStream;
 import java.io.Writer;
+import javax.annotation.Nullable;
 
 /**
  * This is a demo class.
@@ -52,7 +54,7 @@ public class Bench {
 
   private static final boolean verify = true;
 
-  private static OfflineInstrumenter instrumenter;
+  @Nullable private static OfflineInstrumenter instrumenter;
 
   private static final boolean doEntry = true;
 
@@ -64,6 +66,10 @@ public class Bench {
     for (int i = 0; i < 1; i++) {
 
       try (final Writer w = new BufferedWriter(new FileWriter("report", false))) {
+
+        instrumenter = new OfflineInstrumenter();
+        instrumenter.setPassUnmodifiedClasses(true);
+        instrumenter.beginTraversal();
 
         args = instrumenter.parseStandardArgs(args);
         if (args.length > 0) {
@@ -77,9 +83,7 @@ public class Bench {
               break;
           }
         }
-        instrumenter = new OfflineInstrumenter();
-        instrumenter.setPassUnmodifiedClasses(true);
-        instrumenter.beginTraversal();
+
         ClassInstrumenter ci;
         while ((ci = instrumenter.nextClass()) != null) {
           doClass(ci, w);
@@ -245,7 +249,9 @@ public class Bench {
           fieldName,
           Constants.TYPE_boolean,
           new ClassWriter.Element[0]);
-      instrumenter.outputModifiedClass(ci, cw);
+      if (Nullability.castToNonnull(instrumenter) != null) {
+        Nullability.castToNonnull(instrumenter).outputModifiedClass(ci, cw);
+      }
     }
   }
 }

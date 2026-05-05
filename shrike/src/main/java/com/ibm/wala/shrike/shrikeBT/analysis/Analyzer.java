@@ -24,12 +24,15 @@ import com.ibm.wala.shrike.shrikeBT.NewInstruction;
 import com.ibm.wala.shrike.shrikeBT.StoreInstruction;
 import com.ibm.wala.shrike.shrikeBT.SwapInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
+import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * @author roca
@@ -53,7 +56,7 @@ public class Analyzer {
 
   protected final ExceptionHandler[][] handlers;
 
-  protected ClassHierarchyProvider hierarchy;
+  @Nullable protected ClassHierarchyProvider hierarchy;
 
   // working
   protected int maxStack;
@@ -64,15 +67,15 @@ public class Analyzer {
 
   protected String[][] locals;
 
-  protected int[] stackSizes;
+  @Nullable protected int[] stackSizes;
 
-  protected BitSet basicBlockStarts;
+  @Nullable protected BitSet basicBlockStarts;
 
-  protected int[][] backEdges;
+  @Nullable protected int[][] backEdges;
 
   protected int[] instToBC;
 
-  protected String[][] varTypes;
+  @Nullable protected String[][] varTypes;
 
   protected static final String[] noStrings = new String[0];
 
@@ -86,7 +89,7 @@ public class Analyzer {
       IInstruction[] instructions,
       ExceptionHandler[][] handlers,
       int[] instToBC,
-      String[][] vars) {
+      @Nullable String[][] vars) {
     if (instructions == null) {
       throw new IllegalArgumentException("null instructions");
     }
@@ -117,7 +120,10 @@ public class Analyzer {
   }
 
   private void addBackEdge(int from, int to) {
-    int[] oldEdges = backEdges[from];
+    if (backEdges == null) {
+      backEdges = new int[instructions.length][];
+    }
+    int[] oldEdges = Nullability.castToNonnull(backEdges)[from];
     if (oldEdges == null) {
       backEdges[from] = new int[] {to};
     } else if (oldEdges[oldEdges.length - 1] < 0) {
@@ -205,6 +211,7 @@ public class Analyzer {
     return type != null && (!type.startsWith("L") && !type.startsWith("["));
   }
 
+  @Nullable
   public final String findCommonSupertype(String t1, String t2) {
     if (String.valueOf(t1).equals(String.valueOf(t2))) {
       return t1;
@@ -261,7 +268,7 @@ public class Analyzer {
   }
 
   private void getReachableRecursive(
-      int from, BitSet reachable, boolean followHandlers, BitSet mask)
+      int from, BitSet reachable, boolean followHandlers, @Nullable BitSet mask)
       throws IllegalArgumentException {
     if (from < 0) {
       throw new IllegalArgumentException("from < 0");
@@ -306,20 +313,21 @@ public class Analyzer {
     getReachableRecursive(from, reachable, followHandlers, mask);
   }
 
-  public final BitSet getReachableFrom(int from, boolean followHandlers, BitSet mask) {
+  public final BitSet getReachableFrom(int from, boolean followHandlers, @Nullable BitSet mask) {
     BitSet reachable = new BitSet();
     getReachableRecursive(from, reachable, followHandlers, mask);
     return reachable;
   }
 
-  private void getReachingRecursive(int to, BitSet reaching, BitSet mask) {
+  private void getReachingRecursive(int to, BitSet reaching, @Nullable BitSet mask) {
 
     // stop if we've already visited this instruction or if we've gone outside the mask
     while (!reaching.get(to) && (mask == null || mask.get(to))) {
 
       reaching.set(to);
 
-      int[] targets = backEdges[to];
+      int[][] edges = getBackEdges();
+      int[] targets = edges[to];
       for (int target : targets) {
         getReachingRecursive(target, reaching, mask);
       }
@@ -330,8 +338,8 @@ public class Analyzer {
     }
   }
 
-  private void getReachingBase(int to, BitSet reaching, BitSet mask) {
-    int[] targets = backEdges[to];
+  private void getReachingBase(int to, BitSet reaching, @Nullable BitSet mask) {
+    int[] targets = getBackEdges()[to];
     for (int target : targets) {
       getReachingRecursive(target, reaching, mask);
     }
@@ -350,7 +358,7 @@ public class Analyzer {
     getReachingBase(to, reaching, mask);
   }
 
-  final BitSet getReachingTo(int to, BitSet mask) {
+  final BitSet getReachingTo(int to, @Nullable BitSet mask) {
     getBackEdges();
     BitSet reaching = new BitSet();
     getReachingBase(to, reaching, mask);
@@ -407,9 +415,9 @@ public class Analyzer {
 
     private final String reason;
 
-    private List<PathElement> path;
+    @Nullable private List<PathElement> path;
 
-    FailureException(int offset, String reason, List<PathElement> path) {
+    FailureException(int offset, String reason, @Nullable List<PathElement> path) {
       super(reason + " at offset " + offset);
       this.offset = offset;
       this.reason = reason;
@@ -434,6 +442,7 @@ public class Analyzer {
      * @return a list of PathElements describing how the type that caused the error was propagated
      *     from its origin to the point of the error
      */
+    @Nullable
     public List<PathElement> getPath() {
       return path;
     }
@@ -519,7 +528,7 @@ public class Analyzer {
       int curStackSize,
       String[] curLocals,
       int curLocalsSize,
-      List<PathElement> path)
+      @Nullable List<PathElement> path)
       throws FailureException {
     boolean a = mergeStackTypes(i, curStack, curStackSize, path);
     boolean b = mergeLocalTypes(i, curLocals, curLocalsSize);
@@ -531,7 +540,8 @@ public class Analyzer {
   }
 
   private boolean mergeStackTypes(
-      int i, String[] curStack, int curStackSize, List<PathElement> path) throws FailureException {
+      int i, String[] curStack, int curStackSize, @Nullable List<PathElement> path)
+      throws FailureException {
     boolean changed = false;
 
     if (stacks[i] == null) {
@@ -584,7 +594,8 @@ public class Analyzer {
   }
 
   /** A PathElement describes a point where a value is moved from one location to another. */
-  private void computeTypes(int i, TypeVisitor visitor, BitSet makeTypesAt, List<PathElement> path)
+  private void computeTypes(
+      int i, @Nullable TypeVisitor visitor, BitSet makeTypesAt, @Nullable List<PathElement> path)
       throws FailureException {
     final String[] curStack = new String[maxStack];
     final String[] curLocals = new String[maxLocals];
@@ -606,10 +617,11 @@ public class Analyzer {
             @Override
             public void visitInvoke(IInvokeInstruction instruction) {
               if (instruction.getInvocationCode() == Dispatch.SPECIAL) {
-                if (instruction.getMethodName().equals("<init>")) {
+                if (Nullability.castToNonnull(instruction.getMethodName()).equals("<init>")) {
                   int sz =
                       Util.getParamsTypes(
-                              instruction.getClassType(), instruction.getMethodSignature())
+                              instruction.getClassType(),
+                              Nullability.castToNonnull(instruction.getMethodSignature()))
                           .length;
 
                   if (isConstructor) {
@@ -793,6 +805,7 @@ public class Analyzer {
     }
   }
 
+  @Initializer
   protected final void initTypeInfo() throws FailureException {
     stacks = new String[instructions.length][];
     locals = new String[instructions.length][];
@@ -826,7 +839,7 @@ public class Analyzer {
    *
    * @throws FailureException the method contains invalid bytecode
    */
-  public final void computeTypes(TypeVisitor v, BitSet makeTypesAt, boolean wantPath)
+  public final void computeTypes(@Nullable TypeVisitor v, BitSet makeTypesAt, boolean wantPath)
       throws FailureException {
     initTypeInfo();
     computeTypes(0, v, makeTypesAt, wantPath ? new ArrayList<>() : null);
@@ -834,7 +847,7 @@ public class Analyzer {
 
   public abstract static class TypeVisitor extends IInstruction.Visitor {
     public abstract void setState(
-        int index, List<PathElement> path, String[] curStack, String[] curLocals);
+        int index, @Nullable List<PathElement> path, String[] curStack, String[] curLocals);
 
     public abstract boolean shouldContinue();
   }
@@ -868,7 +881,7 @@ public class Analyzer {
         null);
   }
 
-  protected Analyzer(MethodData info, int[] instToBC, String[][] vars) {
+  protected Analyzer(MethodData info, int[] instToBC, @Nullable String[][] vars) {
     this(
         info.getName().equals("<init>"),
         info.getIsStatic(),

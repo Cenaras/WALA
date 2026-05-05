@@ -13,11 +13,13 @@ package com.ibm.wala.shrike.shrikeCT;
 import com.ibm.wala.util.collections.HashMapFactory;
 import com.ibm.wala.util.collections.Pair;
 import com.ibm.wala.util.debug.Assertions;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * This class reads TypeAnnotations attributes, i.e.: RuntimeInvisibleTypeAnnotations and
@@ -28,25 +30,25 @@ import java.util.Map;
 public class TypeAnnotationsReader extends AnnotationsReader {
 
   /** required for {@link TypeAnnotationLocation#method_info} readers */
-  private final ExceptionsReader exceptionReader;
+  @Nullable private final ExceptionsReader exceptionReader;
 
   /** required for {@link TypeAnnotationLocation#Code} readers */
-  private final CodeReader codeReader;
+  @Nullable private final CodeReader codeReader;
 
   /**
    * required for {@link TypeAnnotationLocation#method_info} and for {@link
    * TypeAnnotationLocation#ClassFile} readers
    */
-  private final SignatureReader signatureReader;
+  @Nullable private final SignatureReader signatureReader;
 
   private final TypeAnnotationLocation location;
 
   protected TypeAnnotationsReader(
       ClassReader.AttrIterator iter,
       String label,
-      ExceptionsReader exceptionReader,
-      CodeReader codeReader,
-      SignatureReader signatureReader,
+      @Nullable ExceptionsReader exceptionReader,
+      @Nullable CodeReader codeReader,
+      @Nullable SignatureReader signatureReader,
       TypeAnnotationLocation location)
       throws InvalidClassFileException {
     super(iter, label);
@@ -181,7 +183,8 @@ public class TypeAnnotationsReader extends AnnotationsReader {
     final Pair<TypeAnnotationTarget, Integer> pAnnotationTargetAndSize =
         getTypeAnnotationTargetAndSize(begin + 1, target_type.target_info);
 
-    final int type_path_offset = begin + 1 + pAnnotationTargetAndSize.snd;
+    final int type_path_offset =
+        begin + 1 + Nullability.castToNonnull(pAnnotationTargetAndSize).snd;
     checkSize(type_path_offset, 1);
     final int path_length = cr.getUnsignedByte(type_path_offset);
     checkSize(type_path_offset + 1, 2 * path_length);
@@ -192,7 +195,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
       TypePathKind type_path_kind =
           TypePathKind.fromValue(cr.getUnsignedByte(current_path_element));
       int type_argument_index = cr.getUnsignedByte(current_path_element + 1);
-      type_path.add(i, Pair.make(type_path_kind, type_argument_index));
+      type_path.add(i, Pair.make(Nullability.castToNonnull(type_path_kind), type_argument_index));
       current_path_element += 2;
     }
 
@@ -202,11 +205,18 @@ public class TypeAnnotationsReader extends AnnotationsReader {
 
     return Pair.make(
         new TypeAnnotationAttribute(
-            pAnnotationTargetAndSize.fst, pAttributeAndSize.fst, type_path, target_type),
-        1 + pAnnotationTargetAndSize.snd + 1 + 2 * path_length + pAttributeAndSize.snd);
+            Nullability.castToNonnull(pAnnotationTargetAndSize).fst,
+            pAttributeAndSize.fst,
+            type_path,
+            target_type),
+        1
+            + Nullability.castToNonnull(pAnnotationTargetAndSize).snd
+            + 1
+            + 2 * path_length
+            + pAttributeAndSize.snd);
   }
 
-  private Pair<TypeAnnotationTarget, Integer> getTypeAnnotationTargetAndSize(
+  private @Nullable Pair<TypeAnnotationTarget, Integer> getTypeAnnotationTargetAndSize(
       int begin, TargetInfo target_info) throws InvalidClassFileException {
     switch (target_info) {
       case type_parameter_target:
@@ -233,7 +243,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
               new TypeParameterBoundTarget(
                   cr.getUnsignedByte(begin),
                   cr.getUnsignedByte(begin + 1),
-                  signatureReader.getSignature()),
+                  signatureReader == null ? null : signatureReader.getSignature()),
               2);
         }
       case empty_target:
@@ -250,7 +260,10 @@ public class TypeAnnotationsReader extends AnnotationsReader {
           assert exceptionReader != null;
           checkSize(begin, 2);
           final int throwsIndex = cr.getUShort(begin);
-          return Pair.make(new ThrowsTarget(exceptionReader.getClasses()[throwsIndex]), 2);
+          return Pair.make(
+              new ThrowsTarget(
+                  exceptionReader == null ? null : exceptionReader.getClasses()[throwsIndex]),
+              2);
         }
       /*
       * localvar_target {
@@ -286,7 +299,11 @@ public class TypeAnnotationsReader extends AnnotationsReader {
           int exception_table_index = cr.getUShort(begin);
           int[] rawHandler = new int[4];
           System.arraycopy(
-              codeReader.getRawHandlers(), exception_table_index * 4, rawHandler, 0, 4);
+              Nullability.castToNonnull(codeReader).getRawHandlers(),
+              exception_table_index * 4,
+              rawHandler,
+              0,
+              4);
           final String catchType =
               rawHandler[3] == 0
                   ? CatchTarget.ALL_EXCEPTIONS
@@ -399,6 +416,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
       }
     }
 
+    @Nullable
     public static TargetType fromValue(int value) {
       return fromValue.get(value);
     }
@@ -504,13 +522,14 @@ public class TypeAnnotationsReader extends AnnotationsReader {
    *     JLS (SE8), 4.7.20.1 B</a>
    */
   public static class SuperTypeTarget extends TypeAnnotationTarget {
-    private final String superType;
+    @Nullable private final String superType;
 
-    public SuperTypeTarget(String superType) {
+    public SuperTypeTarget(@Nullable String superType) {
       super(TargetInfo.supertype_target);
       this.superType = superType;
     }
 
+    @Nullable
     public String getSuperType() {
       return superType;
     }
@@ -669,11 +688,11 @@ public class TypeAnnotationsReader extends AnnotationsReader {
    */
   public static class CatchTarget extends TypeAnnotationTarget {
     private final int[] rawHandler;
-    private final String catchType;
+    @Nullable private final String catchType;
 
-    public static final String ALL_EXCEPTIONS = null;
+    @Nullable public static final String ALL_EXCEPTIONS = null;
 
-    public CatchTarget(int[] rawHandler, String catchType) {
+    public CatchTarget(int[] rawHandler, @Nullable String catchType) {
       super(TargetInfo.catch_target);
       this.rawHandler = rawHandler;
       this.catchType = catchType;
@@ -695,6 +714,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
       return visitor.visitCatchTarget(this);
     }
 
+    @Nullable
     public String getCatchType() {
       return catchType;
     }
@@ -791,6 +811,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
       }
     }
 
+    @Nullable
     public static TypePathKind fromValue(int value) {
       return fromValue.get(value);
     }
@@ -829,6 +850,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
     TypeAnnotationsReader apply() throws InvalidClassFileException;
   }
 
+  @Nullable
   public static TypeAnnotationsReader getReaderForAnnotationAtClassfile(
       final AnnotationType type,
       final ClassReader.AttrIterator iter,
@@ -839,6 +861,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
         () -> getTypeAnnotationReaderAtClassfile(iter, type.toString(), signatureReader));
   }
 
+  @Nullable
   public static TypeAnnotationsReader getReaderForAnnotationAtMethodInfo(
       final AnnotationType type,
       final ClassReader.AttrIterator iter,
@@ -852,17 +875,20 @@ public class TypeAnnotationsReader extends AnnotationsReader {
                 iter, type.toString(), exceptionReader, signatureReader));
   }
 
+  @Nullable
   public static TypeAnnotationsReader getReaderForAnnotationAtFieldInfo(
       final AnnotationType type, final ClassReader.AttrIterator iter) {
     return advanceIter(type, iter, () -> getTypeAnnotationReaderAtFieldInfo(iter, type.toString()));
   }
 
+  @Nullable
   public static TypeAnnotationsReader getReaderForAnnotationAtCode(
       final AnnotationType type, final ClassReader.AttrIterator iter, final CodeReader codereader) {
     return advanceIter(
         type, iter, () -> getTypeAnnotationReaderAtCode(iter, type.toString(), codereader));
   }
 
+  @Nullable
   private static TypeAnnotationsReader advanceIter(
       AnnotationType type, ClassReader.AttrIterator iter, Action newReader) {
     // search for the desired attribute

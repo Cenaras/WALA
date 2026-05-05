@@ -19,6 +19,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
+import javax.annotation.Nullable;
 
 /**
  * This class contains miscellaneous useful functions.
@@ -37,7 +38,7 @@ public final class Util {
    * @return the JVM "stack word size" for the given JVM type
    * @throws IllegalArgumentException if s is null
    */
-  public static byte getWordSize(String s) {
+  public static byte getWordSize(@Nullable String s) {
     if (s == null || s.isEmpty()) {
       throw new IllegalArgumentException("invalid s: " + s);
     }
@@ -77,7 +78,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if type is null
    */
-  public static int getParamsWordSize(String type) throws IllegalArgumentException {
+  public static int getParamsWordSize(@Nullable String type) throws IllegalArgumentException {
     if (type == null) {
       throw new IllegalArgumentException("type is null");
     }
@@ -132,7 +133,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if t is null
    */
-  public static String makeClass(String t) throws IllegalArgumentException {
+  public static String makeClass(@Nullable String t) throws IllegalArgumentException {
     if (t == null) {
       throw new IllegalArgumentException("t is null");
     }
@@ -198,7 +199,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if type == null
    */
-  public static int getParamsCount(String type) throws IllegalArgumentException {
+  public static int getParamsCount(@Nullable String type) throws IllegalArgumentException {
     if (type == null || type.length() < 2) {
       throw new IllegalArgumentException("invalid type: " + type);
     }
@@ -224,7 +225,7 @@ public final class Util {
    *     thisClassType was non-null
    * @throws IllegalArgumentException if type == null
    */
-  public static String[] getParamsTypes(String thisClassType, String type)
+  public static String[] getParamsTypes(@Nullable String thisClassType, String type)
       throws IllegalArgumentException {
     if (type == null) {
       throw new IllegalArgumentException("type == null");
@@ -254,7 +255,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if type == null
    */
-  public static String[] getParamsTypesInLocals(String thisClassType, String type)
+  public static String[] getParamsTypesInLocals(@Nullable String thisClassType, String type)
       throws IllegalArgumentException {
     if (type == null) {
       throw new IllegalArgumentException("type == null");
@@ -342,7 +343,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if s is null
    */
-  public static String getReturnType(String s) {
+  public static String getReturnType(@Nullable String s) {
     if (s == null) {
       throw new IllegalArgumentException("s is null");
     }
@@ -413,7 +414,7 @@ public final class Util {
     }
   }
 
-  private static String makeName(String name, Class<?>[] paramTypes) {
+  private static String makeName(String name, @Nullable Class<?>[] paramTypes) {
     if (paramTypes == null) {
       return name;
     } else {
@@ -430,11 +431,13 @@ public final class Util {
     }
   }
 
+  @Nullable
   public static Method findMethod(Class<?> c, String name) {
     return findMethod(c, name, null);
   }
 
-  public static Method findMethod(Class<?> c, String name, Class<?>[] paramTypes) {
+  @Nullable
+  public static Method findMethod(Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
     if (c == null) {
       throw new IllegalArgumentException("c is null");
     }
@@ -459,7 +462,8 @@ public final class Util {
    *
    * @throws IllegalArgumentException if name is null
    */
-  public static InvokeInstruction makeInvoke(Class<?> c, String name, Class<?>[] paramTypes) {
+  public static InvokeInstruction makeInvoke(
+      Class<?> c, String name, @Nullable Class<?>[] paramTypes) {
     if (name == null) {
       throw new IllegalArgumentException("name is null");
     }

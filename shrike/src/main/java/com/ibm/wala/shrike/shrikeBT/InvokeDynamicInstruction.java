@@ -12,6 +12,7 @@
 package com.ibm.wala.shrike.shrikeBT;
 
 import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.lang.invoke.CallSite;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodHandles.Lookup;
@@ -19,20 +20,25 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import javax.annotation.Nullable;
 
 public class InvokeDynamicInstruction extends Instruction implements IInvokeInstruction {
   protected BootstrapMethod bootstrap;
-  protected String methodName;
-  protected String methodType;
+  @Nullable protected String methodName;
+  @Nullable protected String methodType;
 
   public InvokeDynamicInstruction(
-      short opcode, BootstrapMethod bootstrap, String methodName, String methodType) {
+      short opcode,
+      BootstrapMethod bootstrap,
+      @Nullable String methodName,
+      @Nullable String methodType) {
     super(opcode);
     this.bootstrap = bootstrap;
     this.methodName = methodName;
     this.methodType = methodType;
   }
 
+  @Nullable
   ConstantPoolReader getLazyConstantPool() {
     return null;
   }
@@ -65,6 +71,7 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
         + Util.getParamsCount(getMethodSignature());
   }
 
+  @Nullable
   @Override
   public final String getPushedType(String[] types) {
     String t = Util.getReturnType(getMethodSignature());
@@ -78,7 +85,7 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
   @Override
   public final byte getPushedWordSize() {
     String t = getMethodSignature();
-    int index = t.lastIndexOf(')');
+    int index = t == null ? -1 : t.lastIndexOf(')');
     return Util.getWordSize(t, index + 1);
   }
 
@@ -86,11 +93,13 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
     return bootstrap;
   }
 
+  @Nullable
   @Override
   public String getMethodSignature() {
     return methodType;
   }
 
+  @Nullable
   @Override
   public String getMethodName() {
     return methodName;
@@ -117,7 +126,11 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
     private final int index;
 
     Lazy(short opcode, ConstantPoolReader cp, int index) {
-      super(opcode, null, null, null);
+      super(
+          opcode,
+          Nullability.castToNonnull(null),
+          Nullability.castToNonnull(null),
+          Nullability.castToNonnull(null));
       this.index = index;
       this.cp = cp;
     }
@@ -198,11 +211,11 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
     return (CallSite) bootstrap.invoke(null, args);
   }
 
-  public static MethodType makeMethodType(ClassLoader classLoader, String descriptor)
+  public static MethodType makeMethodType(ClassLoader classLoader, @Nullable String descriptor)
       throws ClassNotFoundException {
-    String returnType = Util.makeClass(Util.getReturnType(descriptor));
+    String returnType = Util.makeClass(Util.getReturnType(Nullability.castToNonnull(descriptor)));
     Class<?> returnClass = Class.forName(returnType, false, classLoader);
-    String[] paramTypes = Util.getParamsTypes(null, descriptor);
+    String[] paramTypes = Util.getParamsTypes(null, Nullability.castToNonnull(descriptor));
     Class<?>[] paramClasses = new Class[paramTypes.length];
     for (int i = 0; i < paramTypes.length; i++) {
       paramClasses[i] = Class.forName(Util.makeClass(paramTypes[i]), false, classLoader);

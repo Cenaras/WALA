@@ -16,6 +16,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodHandles.Lookup;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
+import javax.annotation.Nullable;
 
 public class BootstrapMethodsReader extends AttributeReader {
 
@@ -36,6 +37,7 @@ public class BootstrapMethodsReader extends AttributeReader {
 
     int callArgumentCount();
 
+    @Nullable
     Object callArgument(ClassLoader cl, int i);
 
     int callArgumentIndex(int i);
@@ -128,6 +130,7 @@ public class BootstrapMethodsReader extends AttributeReader {
               return cr.getUShort(index);
             }
 
+            @Nullable
             @Override
             public Object callArgument(ClassLoader cl, int i) {
               try {

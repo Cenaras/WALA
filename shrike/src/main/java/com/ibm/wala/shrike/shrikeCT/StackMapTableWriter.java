@@ -21,6 +21,7 @@ import com.ibm.wala.shrike.shrikeCT.StackMapConstants.StackMapFrame;
 import com.ibm.wala.shrike.shrikeCT.StackMapConstants.StackMapType;
 import com.ibm.wala.shrike.shrikeCT.StackMapConstants.UninitializedType;
 import com.ibm.wala.util.collections.HashMapFactory;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -29,6 +30,7 @@ import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 public class StackMapTableWriter extends Element {
   private final byte[] data;
@@ -68,9 +70,9 @@ public class StackMapTableWriter extends Element {
       ClassWriter writer,
       MethodData method,
       Output output,
-      ClassHierarchyProvider cha,
-      String[][] vars,
-      List<StackMapFrame> reuseFrames)
+      @Nullable ClassHierarchyProvider cha,
+      @Nullable String[][] vars,
+      @Nullable List<StackMapFrame> reuseFrames)
       throws FailureException, IOException {
     this(writer, stackMapTable(method, output, cha, vars, reuseFrames));
   }
@@ -88,10 +90,10 @@ public class StackMapTableWriter extends Element {
     int[] positions = new int[sm.size()];
     Iterator<StackMapFrame> sms = sm.iterator();
     int position = sms.next().getOffset();
-    positions[0] = oldToNew.get(position);
+    positions[0] = Nullability.castToNonnull(oldToNew.get(position));
     while (sms.hasNext()) {
       position += sms.next().getOffset() + 1;
-      positions[i++] = oldToNew.get(position);
+      positions[i++] = Nullability.castToNonnull(oldToNew.get(position));
     }
 
     // positions turned into offsets
@@ -215,9 +217,9 @@ public class StackMapTableWriter extends Element {
   public static List<StackMapFrame> stackMapTable(
       MethodData method,
       Output output,
-      ClassHierarchyProvider cha,
-      String[][] vars,
-      List<StackMapFrame> reuseFrames)
+      @Nullable ClassHierarchyProvider cha,
+      @Nullable String[][] vars,
+      @Nullable List<StackMapFrame> reuseFrames)
       throws FailureException {
     int idx = 0;
 
@@ -226,7 +228,8 @@ public class StackMapTableWriter extends Element {
     int[] instructionToBytecode = output.getInstructionOffsets();
     IInstruction[] insts = method.getInstructions();
 
-    Verifier typeChecker = new Verifier(method, instructionToBytecode, vars);
+    Verifier typeChecker =
+        new Verifier(method, Nullability.castToNonnull(instructionToBytecode), vars);
     if (cha != null) {
       typeChecker.setClassHierarchy(cha);
     }
@@ -243,7 +246,7 @@ public class StackMapTableWriter extends Element {
         }
 
         // offset delta
-        int position = instructionToBytecode[i];
+        int position = Nullability.castToNonnull(instructionToBytecode)[i];
         assert position - offset > 0 || offset == 0;
         int frameOffset = offset == 0 ? position : position - offset - 1;
         offset = position;

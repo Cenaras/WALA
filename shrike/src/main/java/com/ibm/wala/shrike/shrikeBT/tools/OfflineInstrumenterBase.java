@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeBT.tools;
 
 import com.ibm.wala.shrike.shrikeBT.analysis.ClassHierarchyProvider;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -28,6 +29,7 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 import java.util.zip.ZipEntry;
+import javax.annotation.Nullable;
 
 /**
  * This class provides functionality for performing offline instrumentation. It is subclassed with
@@ -42,19 +44,19 @@ public abstract class OfflineInstrumenterBase {
 
   private final BitSet ignoringInputs = new BitSet();
 
-  private File outputFile;
+  @Nullable private File outputFile;
 
   private boolean passUnmodifiedClasses = false;
 
-  private JarOutputStream outputJar;
+  @Nullable private JarOutputStream outputJar;
 
-  private JarFile cachedJar;
+  @Nullable private JarFile cachedJar;
 
-  private File cachedJarFile;
+  @Nullable private File cachedJarFile;
 
-  private ManifestBuilder manifestBuilder;
+  @Nullable private ManifestBuilder manifestBuilder;
 
-  protected ClassHierarchyProvider cha;
+  @Nullable protected ClassHierarchyProvider cha;
 
   /**
    * This installs a ManifestBuilder callback that this class will notify whenever an entry has been
@@ -73,7 +75,7 @@ public abstract class OfflineInstrumenterBase {
    * This class represents a resource which can be opened and read; either a file or a JAR entry.
    */
   abstract static class Input {
-    private String className;
+    @Nullable private String className;
 
     /** Tell us what the classname is supposed to be, if it's a class file. */
     public final void setClassName(String c) {
@@ -81,6 +83,7 @@ public abstract class OfflineInstrumenterBase {
     }
 
     /** Returns the classname if it has been set. */
+    @Nullable
     public final String getClassName() {
       return className;
     }
@@ -150,6 +153,7 @@ public abstract class OfflineInstrumenterBase {
    * finished with this OfflineInstrumente completely. Also, this JarFile will be closed the next
    * time someone calls openCachedJar.
    */
+  @SuppressWarnings("NullAway")
   private JarFile openCachedJar(File file) throws IOException {
     if (cachedJarFile == null || !cachedJarFile.equals(file)) {
       if (cachedJar != null) {
@@ -344,10 +348,13 @@ public abstract class OfflineInstrumenterBase {
   protected abstract Object makeClassFromStream(String inputName, BufferedInputStream s)
       throws IOException;
 
+  @Nullable
   protected abstract String getClassName(Object cl);
 
-  protected abstract void writeClassTo(Object cl, Object mods, OutputStream s) throws IOException;
+  protected abstract void writeClassTo(Object cl, @Nullable Object mods, OutputStream s)
+      throws IOException;
 
+  @Nullable
   protected final Object internalNextClass() throws IOException {
     while (true) {
       if (inputIndex >= inputs.size()) {
@@ -378,6 +385,7 @@ public abstract class OfflineInstrumenterBase {
    *
    * @return the resource name, or null if no class has been returned yet
    */
+  @Nullable
   public final String getLastClassResourceName() {
     if (inputIndex < 1) {
       return null;
@@ -388,6 +396,7 @@ public abstract class OfflineInstrumenterBase {
   }
 
   /** Returns the File we are storing classes into. */
+  @Nullable
   public final File getOutputFile() {
     return outputFile;
   }
@@ -402,14 +411,18 @@ public abstract class OfflineInstrumenterBase {
       BufferedOutputStream s = new BufferedOutputStream(outputJar);
       writeClassTo(cf, mods, s);
       s.flush();
-      outputJar.closeEntry();
+      endOutputJarEntry();
       return true;
     }
   }
 
   /** Set the JAR Comment for the output JAR. */
-  public final void setJARComment(String comment) throws IOException, IllegalStateException {
+  public final void setJARComment(@Nullable String comment)
+      throws IOException, IllegalStateException {
     makeOutputJar();
+    if (outputJar == null) {
+      throw new IllegalStateException("output jar is null");
+    }
     outputJar.setComment(comment);
   }
 
@@ -433,7 +446,7 @@ public abstract class OfflineInstrumenterBase {
     ignoringInputs.set(inputIndex - 1);
   }
 
-  private static byte[] cachedBuf;
+  @Nullable private static byte[] cachedBuf;
 
   private static synchronized byte[] makeBuf() {
     if (cachedBuf != null) {
@@ -509,8 +522,11 @@ public abstract class OfflineInstrumenterBase {
             newEntry.setExtra(entry.getExtra());
             newEntry.setTime(entry.getTime());
             putNextEntry(newEntry);
-            copyStream(s, outputJar);
-            outputJar.closeEntry();
+            copyStream(s, Nullability.castToNonnull(outputJar));
+            if (outputJar == null) {
+              throw new IllegalStateException("output jar is null");
+            }
+            Nullability.castToNonnull(outputJar).closeEntry();
           }
         } else {
           throw new Error("Unknown non-class input: " + in);
@@ -523,10 +539,17 @@ public abstract class OfflineInstrumenterBase {
             String entryName = toEntryName(getClassName(cl));
             if (!entryNames.contains(entryName)) {
               putNextEntry(new ZipEntry(entryName));
-              BufferedOutputStream clOut = new BufferedOutputStream(outputJar);
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              BufferedOutputStream clOut =
+                  new BufferedOutputStream(Nullability.castToNonnull(outputJar));
               writeClassTo(cl, null, clOut);
               clOut.flush();
-              outputJar.closeEntry();
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              Nullability.castToNonnull(outputJar).closeEntry();
             }
           }
         } else {
@@ -534,10 +557,17 @@ public abstract class OfflineInstrumenterBase {
           if (!entryNames.contains(entryName)) {
             try (final BufferedInputStream s = new BufferedInputStream(in.open())) {
               putNextEntry(new ZipEntry(entryName));
-              BufferedOutputStream clOut = new BufferedOutputStream(outputJar);
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              BufferedOutputStream clOut =
+                  new BufferedOutputStream(Nullability.castToNonnull(outputJar));
               copyStream(s, clOut);
               clOut.flush();
-              outputJar.closeEntry();
+              if (outputJar == null) {
+                throw new IllegalStateException("output jar is null");
+              }
+              Nullability.castToNonnull(outputJar).closeEntry();
             }
           }
         }

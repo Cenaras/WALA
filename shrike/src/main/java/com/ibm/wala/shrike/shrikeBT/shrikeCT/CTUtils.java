@@ -20,6 +20,7 @@ import com.ibm.wala.shrike.shrikeCT.CodeWriter;
 import com.ibm.wala.shrike.shrikeCT.InvalidClassFileException;
 import com.ibm.wala.shrike.shrikeCT.LineNumberTableWriter;
 import java.util.Arrays;
+import javax.annotation.Nullable;
 
 /**
  * This is a dumping ground for useful functions that manipulate class info.
@@ -59,7 +60,7 @@ public class CTUtils {
    * @param rawLines line number information if available, otherwise {@code null}
    */
   public static void compileAndAddMethodToClassWriter(
-      MethodData md, ClassWriter classWriter, ClassWriter.Element rawLines) {
+      MethodData md, ClassWriter classWriter, @Nullable ClassWriter.Element rawLines) {
     if (classWriter == null) {
       throw new IllegalArgumentException("classWriter is null");
     }

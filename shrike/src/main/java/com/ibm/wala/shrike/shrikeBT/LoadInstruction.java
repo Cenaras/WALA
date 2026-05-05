@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /** This class represents local variable load instructions. */
 public final class LoadInstruction extends Instruction implements ILoadInstruction {
   private final int index;
@@ -64,7 +66,7 @@ public final class LoadInstruction extends Instruction implements ILoadInstructi
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return getType();
   }
 

@@ -16,6 +16,7 @@ import com.ibm.wala.shrike.sourcepos.CRTable;
 import com.ibm.wala.shrike.sourcepos.MethodPositions;
 import com.ibm.wala.shrike.sourcepos.Range;
 import java.io.IOException;
+import javax.annotation.Nullable;
 
 public final class SourcePositionTableReader extends AttributeReader {
 
@@ -53,6 +54,7 @@ public final class SourcePositionTableReader extends AttributeReader {
     }
   }
 
+  @Nullable
   public static Position findParameterPosition(int methodNr, CodeReader code)
       throws InvalidClassFileException, IOException {
     if (code == null) {
@@ -80,6 +82,7 @@ public final class SourcePositionTableReader extends AttributeReader {
     return params;
   }
 
+  @Nullable
   public static Position[] makeBytecodeToPositionMap(CodeReader code)
       throws InvalidClassFileException, IOException {
     if (code == null) {
@@ -141,6 +144,7 @@ public final class SourcePositionTableReader extends AttributeReader {
     }
   }
 
+  @Nullable
   private static Position convert(Range r) {
     Position pos = null;
 

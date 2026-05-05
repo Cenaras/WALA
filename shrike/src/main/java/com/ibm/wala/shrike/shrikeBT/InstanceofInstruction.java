@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /** This class represents instanceof instructions. */
 public final class InstanceofInstruction extends Instruction implements IInstanceofInstruction {
   private final String type;
@@ -52,7 +54,7 @@ public final class InstanceofInstruction extends Instruction implements IInstanc
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return TYPE_boolean;
   }
 

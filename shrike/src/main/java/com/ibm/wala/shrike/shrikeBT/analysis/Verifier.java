@@ -38,8 +38,11 @@ import com.ibm.wala.shrike.shrikeBT.ReturnInstruction;
 import com.ibm.wala.shrike.shrikeBT.SwitchInstruction;
 import com.ibm.wala.shrike.shrikeBT.ThrowInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
+import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.BitSet;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * This class typechecks intermediate code. It's very easy to use:
@@ -69,17 +72,18 @@ public final class Verifier extends Analyzer {
   final class VerifyVisitor extends TypeVisitor {
     private int curIndex;
 
-    private List<PathElement> curPath;
+    @Nullable private List<PathElement> curPath;
 
-    private FailureException ex;
+    @Nullable private FailureException ex;
 
     private String[] curStack;
 
     private String[] curLocals;
 
+    @Initializer
     @Override
     public void setState(
-        int offset, List<PathElement> path, String[] curStack, String[] curLocals) {
+        int offset, @Nullable List<PathElement> path, String[] curStack, String[] curLocals) {
       curIndex = offset;
       curPath = path;
       this.curStack = curStack;
@@ -214,7 +218,7 @@ public final class Verifier extends Analyzer {
       String classType = instruction.getClassType();
 
       if (!instruction.isStatic()) {
-        checkStackSubtype(0, classType);
+        checkStackSubtype(0, Nullability.castToNonnull(classType));
       }
     }
 
@@ -224,9 +228,9 @@ public final class Verifier extends Analyzer {
       String classType = instruction.getClassType();
       String type = instruction.getFieldType();
 
-      checkStackSubtype(0, type);
+      checkStackSubtype(0, Nullability.castToNonnull(type));
       if (!instruction.isStatic()) {
-        checkStackSubtype(1, classType);
+        checkStackSubtype(1, Nullability.castToNonnull(classType));
       }
     }
 
@@ -242,7 +246,7 @@ public final class Verifier extends Analyzer {
 
       String thisClass =
           instruction.getInvocationCode() == IInvokeInstruction.Dispatch.STATIC ? null : classType;
-      String[] params = Util.getParamsTypes(thisClass, signature);
+      String[] params = Util.getParamsTypes(thisClass, Nullability.castToNonnull(signature));
 
       for (int i = 0; i < params.length; i++) {
         checkStackSubtype(i, params[params.length - 1 - i]);
@@ -299,7 +303,7 @@ public final class Verifier extends Analyzer {
       IInstruction[] instructions,
       ExceptionHandler[][] handlers,
       int[] instToBC,
-      String[][] vars) {
+      @Nullable String[][] vars) {
     super(isConstructor, isStatic, classType, signature, instructions, handlers, instToBC, vars);
   }
 
@@ -308,12 +312,13 @@ public final class Verifier extends Analyzer {
    *
    * @throws NullPointerException if info is null
    */
-  public Verifier(MethodData info) throws NullPointerException {
-    super(info);
+  public Verifier(@Nullable MethodData info) throws NullPointerException {
+    super(Nullability.castToNonnull(info));
   }
 
-  public Verifier(MethodData info, int[] instToBC, String[][] vars) throws NullPointerException {
-    super(info, instToBC, vars);
+  public Verifier(MethodData info, @Nullable int[] instToBC, @Nullable String[][] vars)
+      throws NullPointerException {
+    super(info, Nullability.castToNonnull(instToBC), vars);
   }
 
   /**

@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 /** This class represents checkcast instructions. */
 public final class CheckCastInstruction extends Instruction implements ITypeTestInstruction {
   private final String type;
@@ -55,7 +57,7 @@ public final class CheckCastInstruction extends Instruction implements ITypeTest
   }
 
   @Override
-  public String getPushedType(String[] types) {
+  public String getPushedType(@Nullable String[] types) {
     return type;
   }
 

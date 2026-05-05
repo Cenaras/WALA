@@ -17,9 +17,11 @@
 
 package com.ibm.wala.shrike.sourcepos;
 
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayDeque;
+import javax.annotation.Nullable;
 
 /**
  * This class represents the CharacterRangeTable attribute.
@@ -40,7 +42,7 @@ public final class CRTable extends PositionsAttribute {
   private static final String ERR_NO_CRT_ENTRY = "No CRT entry found for program counter %1$s.";
 
   /** Stores the CharacterRangeTable data */
-  private CRTData[] crt;
+  @Nullable private CRTData[] crt;
 
   /**
    * Creates a new instance of CRTable.
@@ -88,13 +90,15 @@ public final class CRTable extends PositionsAttribute {
   public Range getSourceInfo(int pc) {
     CRTData sourceInfo = null;
     int sourceInfoIndex = 0;
-    for (int i = 0; i < crt.length; i++) {
-      if ((crt[i] != null) && crt[i].isInRange(pc)) {
-        if ((sourceInfo != null) && !sourceInfo.matches(crt[i]))
-          Debug.warn(WARN_CRT_ENTRIES_CONTRADICTORY, sourceInfoIndex, i);
-        if ((sourceInfo == null) || crt[i].isMorePrecise(sourceInfo)) {
-          sourceInfo = crt[i];
-          sourceInfoIndex = i;
+    if (crt != null) {
+      for (int i = 0; i < crt.length; i++) {
+        if ((crt[i] != null) && crt[i].isInRange(pc)) {
+          if ((sourceInfo != null) && !sourceInfo.matches(crt[i]))
+            Debug.warn(WARN_CRT_ENTRIES_CONTRADICTORY, sourceInfoIndex, i);
+          if ((sourceInfo == null) || crt[i].isMorePrecise(sourceInfo)) {
+            sourceInfo = crt[i];
+            sourceInfoIndex = i;
+          }
         }
       }
     }
@@ -107,7 +111,7 @@ public final class CRTable extends PositionsAttribute {
         assert false;
       }
     }
-    return sourceInfo.getSourceInfo();
+    return Nullability.castToNonnull(sourceInfo).getSourceInfo();
   }
 
   @Override
