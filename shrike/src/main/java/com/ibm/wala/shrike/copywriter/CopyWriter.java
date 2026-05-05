@@ -36,6 +36,7 @@ import com.ibm.wala.shrike.shrikeCT.LocalVariableTableReader;
 import com.ibm.wala.shrike.shrikeCT.LocalVariableTableWriter;
 import com.ibm.wala.shrike.shrikeCT.SourceFileReader;
 import com.ibm.wala.shrike.shrikeCT.SourceFileWriter;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.util.ArrayList;
@@ -170,8 +171,8 @@ public class CopyWriter {
                   decoder,
                   cr.getMethodAccessFlags(m),
                   CTDecoder.convertClassToType(cr.getName()),
-                  cr.getMethodName(m),
-                  cr.getMethodType(m));
+                  Nullability.castToNonnull(cr.getMethodName(m)),
+                  Nullability.castToNonnull(cr.getMethodType(m)));
           CTCompiler compiler = CTCompiler.make(w, md);
           compiler.compile();
           Compiler.Output[] aux = compiler.getAuxiliaryMethods();
@@ -350,8 +351,8 @@ public class CopyWriter {
       cr.initFieldAttributeIterator(i, iter);
       w.addField(
           cr.getFieldAccessFlags(i),
-          cr.getFieldName(i),
-          cr.getFieldType(i),
+          Nullability.castToNonnull(cr.getFieldName(i)),
+          Nullability.castToNonnull(cr.getFieldType(i)),
           collectAttributes(cr, i, w, iter));
     }
 

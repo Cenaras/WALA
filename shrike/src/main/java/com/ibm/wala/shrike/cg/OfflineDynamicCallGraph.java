@@ -220,7 +220,8 @@ public class OfflineDynamicCallGraph {
         me.beginPass();
 
         final String theClass = r.getName();
-        final String theMethod = r.getMethodName(m).concat(r.getMethodType(m));
+        final String theMethod =
+            Nullability.castToNonnull(r.getMethodName(m)).concat(r.getMethodType(m));
         final boolean isConstructor = theMethod.contains("<init>");
         final boolean nonStatic = !java.lang.reflect.Modifier.isStatic(r.getMethodAccessFlags(m));
 
@@ -483,12 +484,12 @@ public class OfflineDynamicCallGraph {
               }
             }
 
-            private int findExistingEntry(@Nullable Object o) {
+            private int findExistingEntry(Object o) {
               return entries.getOrDefault(o, -1);
             }
 
             @Override
-            protected int addCPEntry(@Nullable Object o, int size) {
+            protected int addCPEntry(Object o, int size) {
               int entry = findExistingEntry(o);
               if (entry != -1) {
                 return entry;

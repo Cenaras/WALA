@@ -33,6 +33,7 @@ import com.ibm.wala.shrike.shrikeCT.LocalVariableTableWriter;
 import com.ibm.wala.shrike.shrikeCT.StackMapConstants.StackMapFrame;
 import com.ibm.wala.shrike.shrikeCT.StackMapTableReader;
 import com.ibm.wala.shrike.shrikeCT.StackMapTableWriter;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -135,8 +136,8 @@ public final class ClassInstrumenter {
                   d,
                   cr.getMethodAccessFlags(i),
                   CTDecoder.convertClassToType(cr.getName()),
-                  cr.getMethodName(i),
-                  cr.getMethodType(i));
+                  Nullability.castToNonnull(cr.getMethodName(i)),
+                  Nullability.castToNonnull(cr.getMethodType(i)));
           methods[i] = md;
           oldCode[i] = code;
           return;

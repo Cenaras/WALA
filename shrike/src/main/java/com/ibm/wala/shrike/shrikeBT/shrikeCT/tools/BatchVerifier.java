@@ -23,6 +23,7 @@ import com.ibm.wala.shrike.shrikeBT.shrikeCT.OfflineInstrumenter;
 import com.ibm.wala.shrike.shrikeCT.ClassReader;
 import com.ibm.wala.shrike.shrikeCT.CodeReader;
 import com.ibm.wala.shrike.shrikeCT.InvalidClassFileException;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.PrintWriter;
@@ -114,8 +115,8 @@ public class BatchVerifier {
                   d,
                   cr.getMethodAccessFlags(i),
                   CTDecoder.convertClassToType(cr.getName()),
-                  cr.getMethodName(i),
-                  cr.getMethodType(i));
+                  Nullability.castToNonnull(cr.getMethodName(i)),
+                  Nullability.castToNonnull(cr.getMethodType(i)));
 
           if (disassemble) {
             w.write("ShrikeBT code:\n");
