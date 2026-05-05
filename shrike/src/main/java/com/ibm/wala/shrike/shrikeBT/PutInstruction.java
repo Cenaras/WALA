@@ -120,6 +120,7 @@ public class PutInstruction extends Instruction implements IPutInstruction {
     return type;
   }
 
+  @Nullable
   @Override
   public String getFieldName() {
     return fieldName;

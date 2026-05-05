@@ -19,6 +19,7 @@ public interface IPutInstruction extends IInstruction {
 
   String getFieldType();
 
+  @Nullable
   String getFieldName();
 
   boolean isStatic();
