@@ -85,7 +85,7 @@ public final class MethodEditor {
 
   @Nullable private Patch[] afterPatches;
 
-  private Patch[] lastAfterPatches;
+  @Nullable private Patch[] lastAfterPatches;
 
   private Patch[] replacementPatches;
 
