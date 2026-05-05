@@ -174,8 +174,10 @@ public class CopyWriter {
                   cr.getMethodType(m));
           CTCompiler compiler = CTCompiler.make(w, md);
           compiler.compile();
-          if (compiler.getAuxiliaryMethods().length > 0)
+          Compiler.Output[] aux = compiler.getAuxiliaryMethods();
+          if (aux != null && aux.length > 0) {
             throw new Error("Where did this auxiliary method come from?");
+          }
           Compiler.Output out = compiler.getOutput();
           CodeWriter cw = new CodeWriter(w);
           cw.setMaxLocals(out.getMaxLocals());
