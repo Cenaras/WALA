@@ -22,8 +22,10 @@ import com.ibm.wala.shrike.shrikeBT.StoreInstruction;
 import com.ibm.wala.shrike.shrikeBT.Util;
 import com.ibm.wala.shrike.shrikeBT.info.LocalAllocator;
 import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.Arrays;
 import java.util.BitSet;
+import javax.annotation.Nullable;
 
 @Deprecated(forRemoval = true, since = "1.7.2")
 public final class MethodOptimizer {
@@ -31,7 +33,7 @@ public final class MethodOptimizer {
 
   private IInstruction[] instructions;
 
-  private ExceptionHandler[][] handlers;
+  @Nullable private ExceptionHandler[][] handlers;
 
   private final MethodEditor editor;
 
@@ -49,9 +51,9 @@ public final class MethodOptimizer {
   // or -1 if there is more than one such instruction.
   private int[] uniqueStackUseLocations;
 
-  private int[] stackSizes;
+  @Nullable private int[] stackSizes;
 
-  private int[][] backEdges;
+  @Nullable private int[][] backEdges;
 
   // The value at index i is the index of the only instruction which stores a
   // value onto
@@ -120,8 +122,10 @@ public final class MethodOptimizer {
         backEdgeCount[target]++;
       }
       ExceptionHandler[] hs = handlers[i];
-      for (ExceptionHandler h : hs) {
-        backEdgeCount[h.getHandler()]++;
+      if (hs != null) {
+        for (ExceptionHandler h : hs) {
+          backEdgeCount[h.getHandler()]++;
+        }
       }
     }
 
@@ -142,10 +146,12 @@ public final class MethodOptimizer {
         backEdgeCount[target]++;
       }
       ExceptionHandler[] hs = handlers[i];
-      for (ExceptionHandler element : hs) {
-        int target = element.getHandler();
-        backEdges[target][backEdgeCount[target]] = i;
-        backEdgeCount[target]++;
+      if (hs != null) {
+        for (ExceptionHandler element : hs) {
+          int target = element.getHandler();
+          backEdges[target][backEdgeCount[target]] = i;
+          backEdgeCount[target]++;
+        }
       }
     }
   }
@@ -168,6 +174,7 @@ public final class MethodOptimizer {
       if (instruction < 0 || instruction >= instructions.length) {
         throw new UnoptimizableCodeException("Code exits in an illegal way");
       }
+      int[] stackSizes = Nullability.castToNonnull(this.stackSizes);
       if (stackSizes[instruction] != -1) {
         if (stackSizes[instruction] != stackSize) {
           throw new UnoptimizableCodeException(
@@ -200,9 +207,11 @@ public final class MethodOptimizer {
         checkStackSizesAt(target, stackSize);
       }
 
-      ExceptionHandler[] hs = handlers[instruction];
-      for (ExceptionHandler element : hs) {
-        checkStackSizesAt(element.getHandler(), 1);
+      if (handlers != null) {
+        ExceptionHandler[] hs = Nullability.castToNonnull(handlers)[instruction];
+        for (ExceptionHandler element : hs) {
+          checkStackSizesAt(element.getHandler(), 1);
+        }
       }
 
       if (!instr.isFallThrough()) {
@@ -337,8 +346,12 @@ public final class MethodOptimizer {
   private void buildStackDefMap() {
     int[][] abstractStacks = new int[instructions.length][];
 
+    stackSizes = new int[instructions.length];
+    Arrays.fill(stackSizes, -1);
+
     for (int i = 0; i < instructions.length; i++) {
-      abstractStacks[i] = new int[stackSizes[i]];
+      int stackSize = Nullability.castToNonnull(stackSizes)[i];
+      abstractStacks[i] = new int[stackSize];
       Arrays.fill(abstractStacks[i], -2);
     }
 
@@ -346,10 +359,13 @@ public final class MethodOptimizer {
       if (instructions[i] instanceof DupInstruction) {
         DupInstruction d = (DupInstruction) instructions[i];
         for (int j = 0; j < 2 * d.getSize() + d.getDelta(); j++) {
-          followStackDef(abstractStacks, i, i + 1, stackSizes[i + 1] - 1 - j);
+          int stackSize = Nullability.castToNonnull(stackSizes)[i + 1];
+          followStackDef(
+              abstractStacks, i, i + 1, Nullability.castToNonnull(stackSizes)[i + 1] - 1 - j);
         }
       } else if (instructions[i].getPushedType(null) != null) {
-        followStackDef(abstractStacks, i, i + 1, stackSizes[i + 1] - 1);
+        int stackSize = Nullability.castToNonnull(stackSizes)[i + 1];
+        followStackDef(abstractStacks, i, i + 1, Nullability.castToNonnull(stackSizes)[i + 1] - 1);
       }
     }
 
@@ -357,32 +373,42 @@ public final class MethodOptimizer {
     for (int i = 0; i < instructions.length; i++) {
       uniqueStackDefLocations[i] = new int[instructions[i].getPoppedCount()];
       int popped = instructions[i].getPoppedCount();
+      int stackSize = Nullability.castToNonnull(stackSizes)[i];
       System.arraycopy(
-          abstractStacks[i], stackSizes[i] - popped, uniqueStackDefLocations[i], 0, popped);
+          abstractStacks[i],
+          Nullability.castToNonnull(stackSizes)[i] - popped,
+          uniqueStackDefLocations[i],
+          0,
+          popped);
     }
 
     uniqueStackUseLocations = new int[instructions.length];
     Arrays.fill(uniqueStackUseLocations, -2);
 
     for (int i = 0; i < instructions.length; i++) {
-      abstractStacks[i] = new int[stackSizes[i]];
+      int stackSize = Nullability.castToNonnull(stackSizes)[i];
+      abstractStacks[i] = new int[stackSize];
       Arrays.fill(abstractStacks[i], -2);
     }
 
     for (int i = 0; i < instructions.length; i++) {
       int count = instructions[i].getPoppedCount();
       if (count == 1) {
-        followStackUse(abstractStacks, i, i, stackSizes[i] - 1);
+        int stackSize = Nullability.castToNonnull(stackSizes)[i];
+        followStackUse(abstractStacks, i, i, Nullability.castToNonnull(stackSizes)[i] - 1);
       } else if (count > 1) {
         for (int j = 0; j < count; j++) {
-          followStackUse(abstractStacks, -1, i, stackSizes[i] - 1 - j);
+          int stackSize = Nullability.castToNonnull(stackSizes)[i];
+          followStackUse(abstractStacks, -1, i, Nullability.castToNonnull(stackSizes)[i] - 1 - j);
         }
       }
     }
 
     for (int i = 0; i < instructions.length; i++) {
-      if (instructions[i].getPushedType(null) != null) {
-        uniqueStackUseLocations[i] = abstractStacks[i + 1][stackSizes[i + 1] - 1];
+      if (instructions[i].getPushedType(null) != null && i + 1 < instructions.length) {
+        int stackSize = Nullability.castToNonnull(stackSizes)[i + 1];
+        uniqueStackUseLocations[i] =
+            abstractStacks[i + 1][Nullability.castToNonnull(stackSizes)[i + 1] - 1];
       }
     }
   }
@@ -412,9 +438,11 @@ public final class MethodOptimizer {
         followStackDef(abstractDefStacks, def, target, stackPointer);
       }
 
-      ExceptionHandler[] hs = handlers[instruction];
-      for (ExceptionHandler element : hs) {
-        followStackDef(abstractDefStacks, -1, element.getHandler(), 0);
+      if (handlers != null) {
+        ExceptionHandler[] hs = Nullability.castToNonnull(handlers)[instruction];
+        for (ExceptionHandler element : hs) {
+          followStackDef(abstractDefStacks, -1, element.getHandler(), 0);
+        }
       }
 
       if (!instructions[instruction].isFallThrough()) {
@@ -429,7 +457,6 @@ public final class MethodOptimizer {
     while (true) {
       int[] stack = abstractUseStacks[instruction];
       if (stackPointer >= stack.length) {
-        // the value must have been pushed by this instruction
         return;
       }
 
@@ -442,9 +469,11 @@ public final class MethodOptimizer {
         use = -1;
       }
 
-      int[] back = backEdges[instruction];
-      for (int element : back) {
-        followStackUse(abstractUseStacks, use, element, stackPointer);
+      if (backEdges != null) {
+        int[] back = backEdges[instruction];
+        for (int element : back) {
+          followStackUse(abstractUseStacks, use, element, stackPointer);
+        }
       }
 
       if (instruction == 0 || !instructions[instruction - 1].isFallThrough()) {
@@ -492,8 +521,10 @@ public final class MethodOptimizer {
       bits.set(to);
 
       int[] targets = backEdges[to];
-      for (int target : targets) {
-        getReachingInstructions(bits, from, target);
+      if (targets != null) {
+        for (int target : targets) {
+          getReachingInstructions(bits, from, target);
+        }
       }
 
       if (to == 0 || !instructions[to - 1].isFallThrough()) {
