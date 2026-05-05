@@ -168,7 +168,7 @@ public class MethodTracer {
       }
     }
 
-    if (ci.isChanged()) {
+    if (ci.isChanged() && instrumenter != null) {
       instrumenter.outputModifiedClass(ci);
     }
   }
