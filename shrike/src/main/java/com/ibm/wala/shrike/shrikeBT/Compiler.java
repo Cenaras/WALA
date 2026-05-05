@@ -178,7 +178,8 @@ public abstract class Compiler implements Constants {
 
   protected abstract int allocateConstantPoolMethodHandle(@Nullable ReferenceToken c);
 
-  protected abstract int allocateConstantPoolField(@Nullable String c, String name, String type);
+  protected abstract int allocateConstantPoolField(
+      @Nullable String c, @Nullable String name, String type);
 
   protected abstract int allocateConstantPoolMethod(String c, String name, String sig);
 

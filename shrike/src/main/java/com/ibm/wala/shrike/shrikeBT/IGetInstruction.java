@@ -17,6 +17,7 @@ public interface IGetInstruction extends IInstruction, IMemoryOperation {
   @Nullable
   String getClassType();
 
+  @Nullable
   String getFieldName();
 
   String getFieldType();

@@ -115,6 +115,7 @@ public class GetInstruction extends Instruction implements IGetInstruction {
     return classType;
   }
 
+  @Nullable
   @Override
   public String getFieldName() {
     return fieldName;
