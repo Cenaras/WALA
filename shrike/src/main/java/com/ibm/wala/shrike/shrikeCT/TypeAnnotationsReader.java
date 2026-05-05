@@ -208,8 +208,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
         1 + pAnnotationTargetAndSize.snd + 1 + 2 * path_length + pAttributeAndSize.snd);
   }
 
-  @Nullable
-  private Pair<TypeAnnotationTarget, Integer> getTypeAnnotationTargetAndSize(
+  private @Nullable Pair<TypeAnnotationTarget, Integer> getTypeAnnotationTargetAndSize(
       int begin, TargetInfo target_info) throws InvalidClassFileException {
     switch (target_info) {
       case type_parameter_target:
@@ -236,7 +235,7 @@ public class TypeAnnotationsReader extends AnnotationsReader {
               new TypeParameterBoundTarget(
                   cr.getUnsignedByte(begin),
                   cr.getUnsignedByte(begin + 1),
-                  signatureReader.getSignature()),
+                  signatureReader == null ? null : signatureReader.getSignature()),
               2);
         }
       case empty_target:
