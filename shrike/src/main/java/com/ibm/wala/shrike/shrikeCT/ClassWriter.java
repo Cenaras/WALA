@@ -12,6 +12,7 @@ package com.ibm.wala.shrike.shrikeCT;
 
 import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
 import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser.ReferenceToken;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.HashMap;
 import javax.annotation.Nullable;
@@ -25,7 +26,7 @@ public class ClassWriter implements ClassConstants {
 
   @Nullable private ConstantPoolParser rawCP;
 
-  private HashMap<Object, Integer> cachedCPEntries = new HashMap<>(1);
+  @Nullable private HashMap<Object, Integer> cachedCPEntries = new HashMap<>(1);
 
   private final ArrayList<Object> newCPEntries = new ArrayList<>(1);
 
@@ -259,48 +260,57 @@ public class ClassWriter implements ClassConstants {
     nextCPIndex = cp.getItemCount();
 
     if (cacheEntries) {
+      if (this.cachedCPEntries == null) {
+        throw new IllegalArgumentException(
+            "Cannot set raw constant pool during makeBytes() processing!");
+      }
       for (int i = 1; i < nextCPIndex; i++) {
         byte t = cp.getItemType(i);
         switch (t) {
           case CONSTANT_String:
-            cachedCPEntries.put(new CWStringItem(cp.getCPString(i), CONSTANT_String), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWStringItem(cp.getCPString(i), CONSTANT_String), i);
             break;
           case CONSTANT_Class:
-            cachedCPEntries.put(new CWStringItem(cp.getCPClass(i), CONSTANT_Class), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWStringItem(cp.getCPClass(i), CONSTANT_Class), i);
             break;
           case CONSTANT_MethodType:
-            cachedCPEntries.put(new CWStringItem(cp.getCPMethodType(i), CONSTANT_MethodType), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWStringItem(cp.getCPMethodType(i), CONSTANT_MethodType), i);
             break;
           case CONSTANT_MethodHandle:
           case CONSTANT_FieldRef:
           case CONSTANT_InterfaceMethodRef:
           case CONSTANT_MethodRef:
-            cachedCPEntries.put(
-                new CWRef(t, cp.getCPRefClass(i), cp.getCPRefName(i), cp.getCPRefType(i)), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWRef(t, cp.getCPRefClass(i), cp.getCPRefName(i), cp.getCPRefType(i)), i);
             break;
           case CONSTANT_NameAndType:
-            cachedCPEntries.put(new CWNAT(cp.getCPNATName(i), cp.getCPNATType(i)), i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(new CWNAT(cp.getCPNATName(i), cp.getCPNATType(i)), i);
             break;
           case CONSTANT_InvokeDynamic:
-            cachedCPEntries.put(
-                new CWInvokeDynamic(
-                    cp.getCPDynBootstrap(i), cp.getCPDynName(i), cp.getCPDynType(i)),
-                i);
+            Nullability.castToNonnull(cachedCPEntries)
+                .put(
+                    new CWInvokeDynamic(
+                        cp.getCPDynBootstrap(i), cp.getCPDynName(i), cp.getCPDynType(i)),
+                    i);
             break;
           case CONSTANT_Integer:
-            cachedCPEntries.put(cp.getCPInt(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(cp.getCPInt(i), i);
             break;
           case CONSTANT_Float:
-            cachedCPEntries.put(cp.getCPFloat(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(cp.getCPFloat(i), i);
             break;
           case CONSTANT_Long:
-            cachedCPEntries.put(cp.getCPLong(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(Long.valueOf(cp.getCPLong(i)), i);
             break;
           case CONSTANT_Double:
-            cachedCPEntries.put(cp.getCPDouble(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(Double.valueOf(cp.getCPDouble(i)), i);
             break;
           case CONSTANT_Utf8:
-            cachedCPEntries.put(cp.getCPUtf8(i), i);
+            Nullability.castToNonnull(cachedCPEntries).put(cp.getCPUtf8(i), i);
             break;
           default:
             throw new UnsupportedOperationException(
