@@ -253,7 +253,10 @@ public class TypeAnnotationsReader extends AnnotationsReader {
           assert exceptionReader != null;
           checkSize(begin, 2);
           final int throwsIndex = cr.getUShort(begin);
-          return Pair.make(new ThrowsTarget(exceptionReader.getClasses()[throwsIndex]), 2);
+          return Pair.make(
+              new ThrowsTarget(
+                  exceptionReader == null ? null : exceptionReader.getClasses()[throwsIndex]),
+              2);
         }
       /*
       * localvar_target {
