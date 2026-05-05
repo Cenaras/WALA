@@ -126,7 +126,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
   public final boolean equals(Object o) {
     if (o instanceof InvokeInstruction) {
       InvokeInstruction i = (InvokeInstruction) o;
-      return i.getMethodSignature().equals(getMethodSignature())
+      return java.util.Objects.equals(i.getMethodSignature(), getMethodSignature())
           && java.util.Objects.equals(i.getClassType(), getClassType())
           && java.util.Objects.equals(i.getMethodName(), getMethodName())
           && i.opcode == opcode;
@@ -147,6 +147,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
     return methodName;
   }
 
+  @Nullable
   @Override
   public String getMethodSignature() {
     return type;
@@ -173,10 +174,12 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
 
   @Override
   public final int hashCode() {
-    return getMethodSignature().hashCode()
-        + 9011 * (getClassType() == null ? 1 : getClassType().hashCode())
-        + 317 * (getMethodName() == null ? 1 : getMethodName().hashCode())
-        + opcode * 3188;
+    return getMethodSignature() == null
+        ? 1
+        : getMethodSignature().hashCode()
+            + 9011 * (getClassType() == null ? 1 : getClassType().hashCode())
+            + 317 * (getMethodName() == null ? 1 : getMethodName().hashCode())
+            + opcode * 3188;
   }
 
   @Override
@@ -199,8 +202,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
   @Override
   public final byte getPushedWordSize() {
     String t = getMethodSignature();
-    int index = t.lastIndexOf(')');
-    return Util.getWordSize(t, index + 1);
+    return Util.getWordSize(t, t.lastIndexOf(')') + 1);
   }
 
   @Override

@@ -78,7 +78,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if type is null
    */
-  public static int getParamsWordSize(String type) throws IllegalArgumentException {
+  public static int getParamsWordSize(@Nullable String type) throws IllegalArgumentException {
     if (type == null) {
       throw new IllegalArgumentException("type is null");
     }
