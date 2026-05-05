@@ -183,7 +183,8 @@ public class TypeAnnotationsReader extends AnnotationsReader {
     final Pair<TypeAnnotationTarget, Integer> pAnnotationTargetAndSize =
         getTypeAnnotationTargetAndSize(begin + 1, target_type.target_info);
 
-    final int type_path_offset = begin + 1 + pAnnotationTargetAndSize.snd;
+    final int type_path_offset =
+        begin + 1 + Nullability.castToNonnull(pAnnotationTargetAndSize).snd;
     checkSize(type_path_offset, 1);
     final int path_length = cr.getUnsignedByte(type_path_offset);
     checkSize(type_path_offset + 1, 2 * path_length);
@@ -204,8 +205,15 @@ public class TypeAnnotationsReader extends AnnotationsReader {
 
     return Pair.make(
         new TypeAnnotationAttribute(
-            pAnnotationTargetAndSize.fst, pAttributeAndSize.fst, type_path, target_type),
-        1 + pAnnotationTargetAndSize.snd + 1 + 2 * path_length + pAttributeAndSize.snd);
+            Nullability.castToNonnull(pAnnotationTargetAndSize).fst,
+            pAttributeAndSize.fst,
+            type_path,
+            target_type),
+        1
+            + Nullability.castToNonnull(pAnnotationTargetAndSize).snd
+            + 1
+            + 2 * path_length
+            + pAttributeAndSize.snd);
   }
 
   private @Nullable Pair<TypeAnnotationTarget, Integer> getTypeAnnotationTargetAndSize(
