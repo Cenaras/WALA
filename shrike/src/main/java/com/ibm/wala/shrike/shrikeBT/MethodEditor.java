@@ -124,7 +124,7 @@ public final class MethodEditor {
    *
    * @throws IllegalArgumentException if info is null
    */
-  public MethodEditor(MethodData info) {
+  public MethodEditor(@Nullable MethodData info) {
     if (info == null) {
       throw new IllegalArgumentException("info is null");
     }

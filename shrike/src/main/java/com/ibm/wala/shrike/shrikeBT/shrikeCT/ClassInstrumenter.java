@@ -158,6 +158,7 @@ public final class ClassInstrumenter {
 
   // Xiangyu
   // create a empty method body and then user can apply patches later on
+  @Nullable
   public MethodData createEmptyMethodData(String name, String sig, int access) {
     // Instruction[] instructions=new Instruction[0];
     Instruction[] instructions = new Instruction[1];

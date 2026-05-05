@@ -312,8 +312,8 @@ public final class Verifier extends Analyzer {
    *
    * @throws NullPointerException if info is null
    */
-  public Verifier(MethodData info) throws NullPointerException {
-    super(info);
+  public Verifier(@Nullable MethodData info) throws NullPointerException {
+    super(Nullability.castToNonnull(info));
   }
 
   public Verifier(MethodData info, @Nullable int[] instToBC, @Nullable String[][] vars)

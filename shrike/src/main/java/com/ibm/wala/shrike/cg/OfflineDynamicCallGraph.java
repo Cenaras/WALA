@@ -320,7 +320,8 @@ public class OfflineDynamicCallGraph {
                                         Nullability.castToNonnull(methodSignature),
                                         Constants.ACC_STATIC | Constants.ACC_PRIVATE);
                                 methods.put(key, trampoline);
-                                MethodEditor me = new MethodEditor(trampoline);
+                                MethodEditor me =
+                                    new MethodEditor(Nullability.castToNonnull(trampoline));
                                 me.beginPass();
                                 me.insertAtStart(
                                     new MethodEditor.Patch() {
@@ -381,7 +382,7 @@ public class OfflineDynamicCallGraph {
                                 me.endPass();
 
                                 if (verify) {
-                                  Verifier v = new Verifier(trampoline);
+                                  Verifier v = new Verifier(Nullability.castToNonnull(trampoline));
                                   // v.setClassHierarchy(cha);
                                   try {
                                     v.verify();
@@ -394,9 +395,9 @@ public class OfflineDynamicCallGraph {
                               MethodData mt = methods.get(key);
                               w.emit(
                                   InvokeInstruction.make(
-                                      mt.getSignature(),
-                                      mt.getClassType(),
-                                      mt.getName(),
+                                      Nullability.castToNonnull(mt).getSignature(),
+                                      Nullability.castToNonnull(mt).getClassType(),
+                                      Nullability.castToNonnull(mt).getName(),
                                       Dispatch.STATIC));
                             }
                           });
