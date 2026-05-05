@@ -71,7 +71,7 @@ public class Analyzer {
 
   @Nullable protected BitSet basicBlockStarts;
 
-  protected int[][] backEdges;
+  @Nullable protected int[][] backEdges;
 
   protected int[] instToBC;
 
@@ -120,7 +120,10 @@ public class Analyzer {
   }
 
   private void addBackEdge(int from, int to) {
-    int[] oldEdges = backEdges[from];
+    if (backEdges == null) {
+      backEdges = new int[instructions.length][];
+    }
+    int[] oldEdges = Nullability.castToNonnull(backEdges)[from];
     if (oldEdges == null) {
       backEdges[from] = new int[] {to};
     } else if (oldEdges[oldEdges.length - 1] < 0) {
@@ -323,7 +326,8 @@ public class Analyzer {
 
       reaching.set(to);
 
-      int[] targets = backEdges[to];
+      int[][] edges = getBackEdges();
+      int[] targets = edges[to];
       for (int target : targets) {
         getReachingRecursive(target, reaching, mask);
       }
@@ -335,7 +339,7 @@ public class Analyzer {
   }
 
   private void getReachingBase(int to, BitSet reaching, @Nullable BitSet mask) {
-    int[] targets = backEdges[to];
+    int[] targets = getBackEdges()[to];
     for (int target : targets) {
       getReachingRecursive(target, reaching, mask);
     }
