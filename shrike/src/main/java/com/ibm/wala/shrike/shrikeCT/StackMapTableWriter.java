@@ -90,10 +90,10 @@ public class StackMapTableWriter extends Element {
     int[] positions = new int[sm.size()];
     Iterator<StackMapFrame> sms = sm.iterator();
     int position = sms.next().getOffset();
-    positions[0] = oldToNew.get(position);
+    positions[0] = Nullability.castToNonnull(oldToNew.get(position));
     while (sms.hasNext()) {
       position += sms.next().getOffset() + 1;
-      positions[i++] = oldToNew.get(position);
+      positions[i++] = Nullability.castToNonnull(oldToNew.get(position));
     }
 
     // positions turned into offsets
