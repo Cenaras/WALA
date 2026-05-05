@@ -100,9 +100,9 @@ public class PutInstruction extends Instruction implements IPutInstruction {
   public final boolean equals(Object o) {
     if (o instanceof PutInstruction) {
       PutInstruction i = (PutInstruction) o;
-      return java.util.Objects.equals(i.getFieldType(), getFieldType())
-          && java.util.Objects.equals(i.getClassType(), getClassType())
-          && java.util.Objects.equals(i.getFieldName(), getFieldName())
+      return java.util.Objects.equals(getFieldType(), i.getFieldType())
+          && java.util.Objects.equals(getClassType(), i.getClassType())
+          && java.util.Objects.equals(getFieldName(), i.getFieldName())
           && i.opcode == opcode;
     } else {
       return false;
@@ -115,6 +115,7 @@ public class PutInstruction extends Instruction implements IPutInstruction {
     return classType;
   }
 
+  @Nullable
   @Override
   public String getFieldType() {
     return type;

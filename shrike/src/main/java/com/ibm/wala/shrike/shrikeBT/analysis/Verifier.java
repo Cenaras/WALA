@@ -228,7 +228,7 @@ public final class Verifier extends Analyzer {
       String classType = instruction.getClassType();
       String type = instruction.getFieldType();
 
-      checkStackSubtype(0, type);
+      checkStackSubtype(0, Nullability.castToNonnull(type));
       if (!instruction.isStatic()) {
         checkStackSubtype(1, Nullability.castToNonnull(classType));
       }

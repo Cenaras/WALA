@@ -17,6 +17,7 @@ public interface IPutInstruction extends IInstruction {
   @Nullable
   String getClassType();
 
+  @Nullable
   String getFieldType();
 
   @Nullable
