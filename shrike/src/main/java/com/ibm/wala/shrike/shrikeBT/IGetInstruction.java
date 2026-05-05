@@ -20,6 +20,7 @@ public interface IGetInstruction extends IInstruction, IMemoryOperation {
   @Nullable
   String getFieldName();
 
+  @Nullable
   String getFieldType();
 
   boolean isStatic();

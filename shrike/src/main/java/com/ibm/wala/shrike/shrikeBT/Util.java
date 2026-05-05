@@ -38,7 +38,7 @@ public final class Util {
    * @return the JVM "stack word size" for the given JVM type
    * @throws IllegalArgumentException if s is null
    */
-  public static byte getWordSize(String s) {
+  public static byte getWordSize(@Nullable String s) {
     if (s == null || s.isEmpty()) {
       throw new IllegalArgumentException("invalid s: " + s);
     }

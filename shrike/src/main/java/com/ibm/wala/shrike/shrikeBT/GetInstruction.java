@@ -100,9 +100,9 @@ public class GetInstruction extends Instruction implements IGetInstruction {
   public final boolean equals(Object o) {
     if (o instanceof GetInstruction) {
       GetInstruction i = (GetInstruction) o;
-      return java.util.Objects.equals(i.getFieldType(), getFieldType())
-          && java.util.Objects.equals(i.getClassType(), getClassType())
-          && java.util.Objects.equals(i.getFieldName(), getFieldName())
+      return java.util.Objects.equals(getFieldType(), i.getFieldType())
+          && java.util.Objects.equals(getClassType(), i.getClassType())
+          && java.util.Objects.equals(getFieldName(), i.getFieldName())
           && i.opcode == opcode;
     } else {
       return false;
@@ -121,6 +121,7 @@ public class GetInstruction extends Instruction implements IGetInstruction {
     return fieldName;
   }
 
+  @Nullable
   @Override
   public String getFieldType() {
     return type;
@@ -144,6 +145,7 @@ public class GetInstruction extends Instruction implements IGetInstruction {
     return isStatic() ? 0 : 1;
   }
 
+  @Nullable
   @Override
   public final String getPushedType(@Nullable String[] types) {
     return getFieldType();
