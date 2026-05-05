@@ -18,6 +18,7 @@
 package com.ibm.wala.shrike.sourcepos;
 
 import com.ibm.wala.shrike.sourcepos.InvalidRangeException.Cause;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import javax.annotation.Nullable;
 
 /**
@@ -132,7 +133,9 @@ public final class CRTData {
       switch (cause) {
         case END_BEFORE_START:
           throw new InvalidCRTDataException(
-              WARN_END_BEFORE_START, source_start.toString(), source_end.toString());
+              WARN_END_BEFORE_START,
+              source_start.toString(),
+              Nullability.castToNonnull(source_end).toString());
         case START_UNDEFINED:
           throw new InvalidCRTDataException(WARN_START_UNDEFINED);
         case END_UNDEFINED:
