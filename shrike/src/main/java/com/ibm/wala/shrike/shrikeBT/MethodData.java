@@ -10,6 +10,7 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -248,7 +249,8 @@ public final class MethodData {
     for (Iterator<Object> i = map.keySet().iterator(); i.hasNext(); ) {
       Object key = i.next();
       Results r = map.get(key);
-      if (r.notifyUpdate(this, instructions, handlers, newInstructionMap)) {
+      if (Nullability.castToNonnull(r)
+          .notifyUpdate(this, instructions, handlers, newInstructionMap)) {
         i.remove();
       }
     }
