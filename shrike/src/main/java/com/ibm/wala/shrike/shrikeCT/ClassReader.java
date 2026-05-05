@@ -10,6 +10,7 @@
  */
 package com.ibm.wala.shrike.shrikeCT;
 
+import com.uber.nullaway.annotations.Initializer;
 import javax.annotation.Nullable;
 
 /**
@@ -439,6 +440,7 @@ public final class ClassReader implements ClassConstants {
    * </pre>
    */
   public static final class AttrIterator {
+    @SuppressWarnings("NullAway.Init")
     ClassReader cr;
 
     int offset;
@@ -453,6 +455,7 @@ public final class ClassReader implements ClassConstants {
       }
     }
 
+    @Initializer
     void init(ClassReader cr, int offset) {
       this.cr = cr;
       this.offset = offset + 2;
