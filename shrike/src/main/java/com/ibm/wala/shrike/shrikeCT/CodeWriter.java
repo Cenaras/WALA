@@ -25,7 +25,7 @@ public final class CodeWriter extends ClassWriter.Element {
 
   private int maxStack = -1;
 
-  private byte[] code;
+  @Nullable private byte[] code;
 
   @Nullable private int[] exnHandlers;
 
@@ -65,6 +65,10 @@ public final class CodeWriter extends ClassWriter.Element {
   @Override
   public int getSize() throws IllegalArgumentException {
     verify();
+
+    if (code == null) {
+      throw new IllegalArgumentException("code not initialized");
+    }
 
     int size = 14 + code.length + 2 + (exnHandlers == null ? 0 : exnHandlers.length) * 2 + 2;
     if (attributes != null) {
