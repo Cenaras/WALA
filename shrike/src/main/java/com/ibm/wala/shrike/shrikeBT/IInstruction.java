@@ -107,6 +107,7 @@ public interface IInstruction {
    *     poppedTypes is null, then we don't know the incoming stack types and the result of this
    *     method may be less accurate
    */
+  @Nullable
   String getPushedType(@Nullable String[] poppedTypesToCheck);
 
   /**
