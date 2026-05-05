@@ -17,6 +17,7 @@ import com.ibm.wala.shrike.shrikeBT.analysis.Verifier;
 import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
 import com.ibm.wala.shrike.shrikeCT.ConstantPoolParser.ReferenceToken;
 import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -463,8 +464,9 @@ public abstract class Compiler implements Constants {
 
   private void insertBranchOffsetInt(
       ArrayList<Patch> patches, int instrStart, int instrOffset, int targetLabel) {
-    if (instructionsToOffsets[targetLabel] > 0 || targetLabel == 0) {
-      writeInt(instrOffset, instructionsToOffsets[targetLabel] - instrStart);
+    if (Nullability.castToNonnull(instructionsToOffsets)[targetLabel] > 0 || targetLabel == 0) {
+      writeInt(
+          instrOffset, Nullability.castToNonnull(instructionsToOffsets)[targetLabel] - instrStart);
     } else {
       patches.add(new IntPatch(instrStart, instrOffset, targetLabel));
     }
