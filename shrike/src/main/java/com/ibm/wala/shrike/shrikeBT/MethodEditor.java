@@ -11,6 +11,7 @@
 package com.ibm.wala.shrike.shrikeBT;
 
 import com.uber.nullaway.annotations.Initializer;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -684,7 +685,7 @@ public final class MethodEditor {
   public static class Visitor extends IInstruction.Visitor {
     private int index;
 
-    private MethodEditor editor;
+    @Nullable private MethodEditor editor;
 
     /** Set the current editor and instruction index for this visitor. */
     public final void setIndex(MethodEditor e, int i) {
@@ -701,17 +702,23 @@ public final class MethodEditor {
 
     /** Insert a patch after the current instruction in the code. */
     public final void insertAfter(Patch p) {
-      editor.insertAfter(index, p);
+      if (editor != null) {
+        Nullability.castToNonnull(editor).insertAfter(index, p);
+      }
     }
 
     /** Insert a patch before the current instruction in the code. */
     public final void insertBefore(Patch p) {
-      editor.insertBefore(index, p);
+      if (editor != null) {
+        Nullability.castToNonnull(editor).insertBefore(index, p);
+      }
     }
 
     /** Replace the current instruction in the code with a patch. */
     public final void replaceWith(Patch p) {
-      editor.replaceWith(index, p);
+      if (editor != null) {
+        Nullability.castToNonnull(editor).replaceWith(index, p);
+      }
     }
 
     /**
@@ -722,7 +729,9 @@ public final class MethodEditor {
      * @param p the code to handle the exception
      */
     public final void addInstructionExceptionHandler(@Nullable String catchClass, Patch p) {
-      editor.addInstructionExceptionHandler(index, catchClass, p);
+      if (editor != null) {
+        editor.addInstructionExceptionHandler(index, catchClass, p);
+      }
     }
   }
 }
