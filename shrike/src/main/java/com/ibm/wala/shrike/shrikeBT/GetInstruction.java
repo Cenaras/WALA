@@ -100,15 +100,16 @@ public class GetInstruction extends Instruction implements IGetInstruction {
   public final boolean equals(Object o) {
     if (o instanceof GetInstruction) {
       GetInstruction i = (GetInstruction) o;
-      return i.getFieldType().equals(getFieldType())
-          && i.getClassType().equals(getClassType())
-          && i.getFieldName().equals(getFieldName())
+      return java.util.Objects.equals(i.getFieldType(), getFieldType())
+          && java.util.Objects.equals(i.getClassType(), getClassType())
+          && java.util.Objects.equals(i.getFieldName(), getFieldName())
           && i.opcode == opcode;
     } else {
       return false;
     }
   }
 
+  @Nullable
   @Override
   public String getClassType() {
     return classType;
@@ -131,9 +132,9 @@ public class GetInstruction extends Instruction implements IGetInstruction {
 
   @Override
   public final int hashCode() {
-    return getClassType().hashCode()
-        + 11113 * getFieldType().hashCode()
-        + 398011 * getFieldName().hashCode()
+    return (getClassType() == null ? 1 : getClassType().hashCode())
+        + 11113 * (getFieldType() == null ? 1 : getFieldType().hashCode())
+        + 398011 * (getFieldName() == null ? 1 : getFieldName().hashCode())
         + opcode;
   }
 
