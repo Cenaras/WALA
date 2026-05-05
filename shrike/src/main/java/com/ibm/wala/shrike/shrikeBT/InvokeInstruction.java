@@ -127,7 +127,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
     if (o instanceof InvokeInstruction) {
       InvokeInstruction i = (InvokeInstruction) o;
       return i.getMethodSignature().equals(getMethodSignature())
-          && i.getClassType().equals(getClassType())
+          && java.util.Objects.equals(i.getClassType(), getClassType())
           && i.getMethodName().equals(getMethodName())
           && i.opcode == opcode;
     } else {
@@ -135,6 +135,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
     }
   }
 
+  @Nullable
   @Override
   public String getClassType() {
     return classType;
@@ -172,7 +173,7 @@ public class InvokeInstruction extends Instruction implements IInvokeInstruction
   @Override
   public final int hashCode() {
     return getMethodSignature().hashCode()
-        + 9011 * getClassType().hashCode()
+        + 9011 * (getClassType() == null ? 1 : getClassType().hashCode())
         + 317 * getMethodName().hashCode()
         + opcode * 3188;
   }

@@ -181,9 +181,10 @@ public abstract class Compiler implements Constants {
   protected abstract int allocateConstantPoolField(
       @Nullable String c, @Nullable String name, @Nullable String type);
 
-  protected abstract int allocateConstantPoolMethod(String c, String name, String sig);
+  protected abstract int allocateConstantPoolMethod(@Nullable String c, String name, String sig);
 
-  protected abstract int allocateConstantPoolInterfaceMethod(String c, String name, String sig);
+  protected abstract int allocateConstantPoolInterfaceMethod(
+      @Nullable String c, String name, String sig);
 
   protected abstract int allocateConstantPoolInvokeDynamic(
       BootstrapMethod b, @Nullable String name, @Nullable String type);

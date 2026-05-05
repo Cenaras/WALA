@@ -29,6 +29,7 @@ public interface IInvokeInstruction extends IInstruction {
   @Nullable
   String getMethodName();
 
+  @Nullable
   String getClassType();
 
   interface IDispatch {

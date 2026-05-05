@@ -85,9 +85,11 @@ public class Statistics {
         for (IInstruction instr : instrs) {
           if (instr instanceof InvokeInstruction) {
             InvokeInstruction invoke = (InvokeInstruction) instr;
-            if (invoke.getMethodName().equals("<init>")
-                && invoke.getClassType().equals(Util.makeType(className))) {
-              constructorCalls++;
+            if (invoke.getMethodName().equals("<init>")) {
+              String invokeClassType = invoke.getClassType();
+              if (invokeClassType != null && invokeClassType.equals(Util.makeType(className))) {
+                constructorCalls++;
+              }
             }
           }
         }

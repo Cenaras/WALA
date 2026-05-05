@@ -133,7 +133,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if t is null
    */
-  public static String makeClass(String t) throws IllegalArgumentException {
+  public static String makeClass(@Nullable String t) throws IllegalArgumentException {
     if (t == null) {
       throw new IllegalArgumentException("t is null");
     }

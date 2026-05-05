@@ -297,7 +297,7 @@ public class OfflineDynamicCallGraph {
                                   inv.getInvocationCode().hasImplicitThis()
                                           && !(inv instanceof InvokeDynamicInstruction)
                                       ? '('
-                                          + inv.getClassType()
+                                          + Nullability.castToNonnull(inv.getClassType())
                                           + Nullability.castToNonnull(inv.getMethodSignature())
                                               .substring(1)
                                       : Nullability.castToNonnull(inv.getMethodSignature());
@@ -307,7 +307,7 @@ public class OfflineDynamicCallGraph {
                               } else {
                                 key =
                                     Pair.make(
-                                        inv.getClassType(),
+                                        Nullability.castToNonnull(inv.getClassType()),
                                         Pair.make(
                                             methodName,
                                             Nullability.castToNonnull(methodSignature)));
@@ -363,7 +363,7 @@ public class OfflineDynamicCallGraph {
                                               InvokeInstruction.make(
                                                   Nullability.castToNonnull(
                                                       inv.getMethodSignature()),
-                                                  inv.getClassType(),
+                                                  Nullability.castToNonnull(inv.getClassType()),
                                                   Nullability.castToNonnull(inv.getMethodName()),
                                                   mode);
                                           w.emit(inst);
