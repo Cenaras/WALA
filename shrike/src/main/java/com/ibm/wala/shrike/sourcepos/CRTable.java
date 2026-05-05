@@ -17,6 +17,7 @@
 
 package com.ibm.wala.shrike.sourcepos;
 
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayDeque;
@@ -110,7 +111,7 @@ public final class CRTable extends PositionsAttribute {
         assert false;
       }
     }
-    return sourceInfo == null ? null : sourceInfo.getSourceInfo();
+    return Nullability.castToNonnull(sourceInfo).getSourceInfo();
   }
 
   @Override
