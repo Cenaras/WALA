@@ -13,6 +13,7 @@ package com.ibm.wala.shrike.shrikeCT;
 import com.ibm.wala.util.collections.HashMapFactory;
 import com.ibm.wala.util.collections.Pair;
 import com.ibm.wala.util.debug.Assertions;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -288,7 +289,11 @@ public class TypeAnnotationsReader extends AnnotationsReader {
           int exception_table_index = cr.getUShort(begin);
           int[] rawHandler = new int[4];
           System.arraycopy(
-              codeReader.getRawHandlers(), exception_table_index * 4, rawHandler, 0, 4);
+              Nullability.castToNonnull(codeReader).getRawHandlers(),
+              exception_table_index * 4,
+              rawHandler,
+              0,
+              4);
           final String catchType =
               rawHandler[3] == 0
                   ? CatchTarget.ALL_EXCEPTIONS
