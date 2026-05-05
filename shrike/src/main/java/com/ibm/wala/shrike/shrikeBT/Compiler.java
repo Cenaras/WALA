@@ -186,7 +186,7 @@ public abstract class Compiler implements Constants {
   protected abstract int allocateConstantPoolInterfaceMethod(String c, String name, String sig);
 
   protected abstract int allocateConstantPoolInvokeDynamic(
-      BootstrapMethod b, @Nullable String name, String type);
+      BootstrapMethod b, @Nullable String name, @Nullable String type);
 
   protected abstract String createHelperMethod(boolean isStatic, String sig);
 

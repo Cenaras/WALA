@@ -12,6 +12,7 @@
 package com.ibm.wala.shrike.shrikeBT;
 
 import com.ibm.wala.shrike.shrikeCT.BootstrapMethodsReader.BootstrapMethod;
+import edu.ucr.cs.riple.annotator.util.Nullability;
 import java.lang.invoke.CallSite;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodHandles.Lookup;
@@ -84,7 +85,7 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
   @Override
   public final byte getPushedWordSize() {
     String t = getMethodSignature();
-    int index = t.lastIndexOf(')');
+    int index = t == null ? -1 : t.lastIndexOf(')');
     return Util.getWordSize(t, index + 1);
   }
 
@@ -92,6 +93,7 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
     return bootstrap;
   }
 
+  @Nullable
   @Override
   public String getMethodSignature() {
     return methodType;
@@ -205,11 +207,11 @@ public class InvokeDynamicInstruction extends Instruction implements IInvokeInst
     return (CallSite) bootstrap.invoke(null, args);
   }
 
-  public static MethodType makeMethodType(ClassLoader classLoader, String descriptor)
+  public static MethodType makeMethodType(ClassLoader classLoader, @Nullable String descriptor)
       throws ClassNotFoundException {
-    String returnType = Util.makeClass(Util.getReturnType(descriptor));
+    String returnType = Util.makeClass(Util.getReturnType(Nullability.castToNonnull(descriptor)));
     Class<?> returnClass = Class.forName(returnType, false, classLoader);
-    String[] paramTypes = Util.getParamsTypes(null, descriptor);
+    String[] paramTypes = Util.getParamsTypes(null, Nullability.castToNonnull(descriptor));
     Class<?>[] paramClasses = new Class[paramTypes.length];
     for (int i = 0; i < paramTypes.length; i++) {
       paramClasses[i] = Class.forName(Util.makeClass(paramTypes[i]), false, classLoader);

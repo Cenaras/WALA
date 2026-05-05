@@ -23,6 +23,7 @@ public interface IInvokeInstruction extends IInstruction {
    */
   IDispatch getInvocationCode();
 
+  @Nullable
   String getMethodSignature();
 
   @Nullable

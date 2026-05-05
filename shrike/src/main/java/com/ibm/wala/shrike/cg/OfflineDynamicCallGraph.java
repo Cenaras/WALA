@@ -298,22 +298,26 @@ public class OfflineDynamicCallGraph {
                                           && !(inv instanceof InvokeDynamicInstruction)
                                       ? '('
                                           + inv.getClassType()
-                                          + inv.getMethodSignature().substring(1)
-                                      : inv.getMethodSignature();
+                                          + Nullability.castToNonnull(inv.getMethodSignature())
+                                              .substring(1)
+                                      : Nullability.castToNonnull(inv.getMethodSignature());
                               Object key;
                               if (inv instanceof InvokeDynamicInstruction) {
                                 key = inv;
                               } else {
                                 key =
                                     Pair.make(
-                                        inv.getClassType(), Pair.make(methodName, methodSignature));
+                                        inv.getClassType(),
+                                        Pair.make(
+                                            methodName,
+                                            Nullability.castToNonnull(methodSignature)));
                               }
 
                               if (!methods.containsKey(key)) {
                                 MethodData trampoline =
                                     ci.createEmptyMethodData(
                                         "$shrike$trampoline$" + methods.size(),
-                                        methodSignature,
+                                        Nullability.castToNonnull(methodSignature),
                                         Constants.ACC_STATIC | Constants.ACC_PRIVATE);
                                 methods.put(key, trampoline);
                                 MethodEditor me = new MethodEditor(trampoline);
@@ -333,7 +337,9 @@ public class OfflineDynamicCallGraph {
 
                                       @Override
                                       public void emitTo(MethodEditor.Output w) {
-                                        String[] types = Util.getParamsTypes(null, methodSignature);
+                                        String[] types =
+                                            Util.getParamsTypes(
+                                                null, Nullability.castToNonnull(methodSignature));
                                         for (int i = 0, local = 0; i < types.length; i++) {
                                           String type = hackType(types[i]);
                                           w.emit(LoadInstruction.make(type, local));
@@ -355,7 +361,8 @@ public class OfflineDynamicCallGraph {
                                         } else {
                                           InvokeInstruction inst =
                                               InvokeInstruction.make(
-                                                  inv.getMethodSignature(),
+                                                  Nullability.castToNonnull(
+                                                      inv.getMethodSignature()),
                                                   inv.getClassType(),
                                                   Nullability.castToNonnull(inv.getMethodName()),
                                                   mode);

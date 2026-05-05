@@ -246,7 +246,7 @@ public final class Verifier extends Analyzer {
 
       String thisClass =
           instruction.getInvocationCode() == IInvokeInstruction.Dispatch.STATIC ? null : classType;
-      String[] params = Util.getParamsTypes(thisClass, signature);
+      String[] params = Util.getParamsTypes(thisClass, Nullability.castToNonnull(signature));
 
       for (int i = 0; i < params.length; i++) {
         checkStackSubtype(i, params[params.length - 1 - i]);

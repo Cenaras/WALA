@@ -199,7 +199,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if type == null
    */
-  public static int getParamsCount(String type) throws IllegalArgumentException {
+  public static int getParamsCount(@Nullable String type) throws IllegalArgumentException {
     if (type == null || type.length() < 2) {
       throw new IllegalArgumentException("invalid type: " + type);
     }
@@ -343,7 +343,7 @@ public final class Util {
    *
    * @throws IllegalArgumentException if s is null
    */
-  public static String getReturnType(String s) {
+  public static String getReturnType(@Nullable String s) {
     if (s == null) {
       throw new IllegalArgumentException("s is null");
     }

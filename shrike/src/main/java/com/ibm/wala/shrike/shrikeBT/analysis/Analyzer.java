@@ -616,7 +616,8 @@ public class Analyzer {
                 if (Nullability.castToNonnull(instruction.getMethodName()).equals("<init>")) {
                   int sz =
                       Util.getParamsTypes(
-                              instruction.getClassType(), instruction.getMethodSignature())
+                              instruction.getClassType(),
+                              Nullability.castToNonnull(instruction.getMethodSignature()))
                           .length;
 
                   if (isConstructor) {
