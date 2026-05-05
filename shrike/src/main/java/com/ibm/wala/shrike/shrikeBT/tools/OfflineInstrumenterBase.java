@@ -346,6 +346,7 @@ public abstract class OfflineInstrumenterBase {
   protected abstract Object makeClassFromStream(String inputName, BufferedInputStream s)
       throws IOException;
 
+  @Nullable
   protected abstract String getClassName(Object cl);
 
   protected abstract void writeClassTo(Object cl, @Nullable Object mods, OutputStream s)
