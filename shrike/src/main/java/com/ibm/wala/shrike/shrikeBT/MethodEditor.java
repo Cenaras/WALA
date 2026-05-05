@@ -93,7 +93,7 @@ public final class MethodEditor {
 
   @Nullable private Patch afterMethodPatches;
 
-  private HandlerPatch[] instructionHandlerPatches;
+  @Nullable private HandlerPatch[] instructionHandlerPatches;
 
   @Nullable private HandlerPatch methodHandlerPatches;
 
