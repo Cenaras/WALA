@@ -285,7 +285,7 @@ public abstract class Compiler implements Constants {
     }
 
     for (int j = i + 1; j < i + n; j++) {
-      if (branchTargets.get(j)) {
+      if (branchTargets != null && branchTargets.get(j)) {
         return false;
       }
 
