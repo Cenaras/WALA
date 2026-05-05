@@ -495,6 +495,7 @@ public abstract class Compiler implements Constants {
     cachedBuf = buf;
   }
 
+  @Initializer
   private boolean outputInstructions(
       int startInstruction,
       int endInstruction,

@@ -81,19 +81,19 @@ public final class MethodEditor {
 
   private int patchCount;
 
-  @Nullable private Patch[] beforePatches;
+  private Patch[] beforePatches;
 
-  @Nullable private Patch[] afterPatches;
+  private Patch[] afterPatches;
 
-  @Nullable private Patch[] lastAfterPatches;
+  private Patch[] lastAfterPatches;
 
-  @Nullable private Patch[] replacementPatches;
+  private Patch[] replacementPatches;
 
   @Nullable private Patch methodStartPatches;
 
   @Nullable private Patch afterMethodPatches;
 
-  @Nullable private HandlerPatch[] instructionHandlerPatches;
+  private HandlerPatch[] instructionHandlerPatches;
 
   @Nullable private HandlerPatch methodHandlerPatches;
 
@@ -218,7 +218,7 @@ public final class MethodEditor {
 
     final int[] labelDefs;
 
-    @Nullable ExceptionHandler[] additionalHandlers;
+    ExceptionHandler[] additionalHandlers;
 
     int originalBytecode;
 
