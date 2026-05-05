@@ -10,8 +10,11 @@
  */
 package com.ibm.wala.shrike.shrikeBT;
 
+import javax.annotation.Nullable;
+
 public interface IPutInstruction extends IInstruction {
 
+  @Nullable
   String getClassType();
 
   String getFieldType();
